@@ -121,6 +121,11 @@
   let tab = "overview";
   let chartMetric = "calls";
   let statusMsg = "";
+  let trustedHostOrigin = null;
+
+  function postToHost(payload) {
+    window.parent.postMessage(payload, trustedHostOrigin || "*");
+  }
 
   function applyHostContext(ctx) {
     if (ctx && ctx.styles && ctx.styles.variables) {
@@ -134,7 +139,7 @@
     const id = nextId++;
     return new Promise((resolve, reject) => {
       pending.set(id, { resolve, reject });
-      window.parent.postMessage({ jsonrpc: "2.0", id, method, params: params || {} }, "*");
+      postToHost({ jsonrpc: "2.0", id, method, params: params || {} });
       setTimeout(() => {
         if (pending.has(id)) { pending.delete(id); reject(new Error("timeout")); }
       }, 20000);
@@ -142,8 +147,15 @@
   }
 
   window.addEventListener("message", (ev) => {
+    if (ev.source !== window.parent) return;
     const msg = ev.data;
     if (!msg || typeof msg !== "object" || msg.jsonrpc !== "2.0") return;
+    const origin = typeof ev.origin === "string" ? ev.origin : "";
+    if (trustedHostOrigin) {
+      if (origin !== trustedHostOrigin) return;
+    } else if (origin && origin !== "null") {
+      trustedHostOrigin = origin;
+    }
     if (msg.id != null && !msg.method) {
       const p = pending.get(msg.id);
       if (p) {
@@ -154,7 +166,7 @@
       return;
     }
     if (msg.method === "ping" && msg.id != null) {
-      window.parent.postMessage({ jsonrpc: "2.0", id: msg.id, result: {} }, "*");
+      postToHost({ jsonrpc: "2.0", id: msg.id, result: {} });
       return;
     }
     if (msg.method === "ui/notifications/host-context-changed") applyHostContext(msg.params);
@@ -531,7 +543,7 @@
         appCapabilities: {},
       });
       if (initRes && initRes.hostContext) applyHostContext(initRes.hostContext);
-      window.parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} }, "*");
+      postToHost({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} });
       await refreshAll();
       await refreshQuota(false);
     } catch (_) {}

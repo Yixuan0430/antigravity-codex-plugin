@@ -76,6 +76,37 @@ def _resolve_timeout(explicit: float | None, fallback: float) -> float:
     return fallback
 
 
+def _chmod_owner_only(path: Path, mode: int = 0o600) -> None:
+    if os.name == "nt":
+        return
+    try:
+        os.chmod(path, mode)
+    except OSError:
+        pass
+
+
+def _parse_allowed_roots(raw: str | None = None) -> list[Path]:
+    value = os.environ.get("CODEX_BRIDGE_ALLOWED_ROOTS", "") if raw is None else raw
+    roots: list[Path] = []
+    for item in value.split(os.pathsep):
+        part = item.strip()
+        if part:
+            roots.append(Path(part).expanduser().resolve(strict=False))
+    return roots
+
+
+def _validate_write_cwd(cwd: str, allowed_roots: list[Path] | None = None) -> None:
+    roots = _parse_allowed_roots() if allowed_roots is None else allowed_roots
+    if not roots:
+        return
+    resolved = Path(cwd).expanduser().resolve(strict=False)
+    if not any(resolved.is_relative_to(root) for root in roots):
+        allowed_str = os.pathsep.join(str(r) for r in roots)
+        raise ValueError(
+            f"Working directory '{resolved}' is outside CODEX_BRIDGE_ALLOWED_ROOTS ({allowed_str})."
+        )
+
+
 class _JobCancelledError(Exception):
     pass
 
@@ -94,6 +125,7 @@ class CodexBridgeClient:
         self._resolved_exe: str | None = None
         self.data_dir = data_dir or Path(os.environ.get("CODEX_BRIDGE_DATA_DIR", "").strip() or DEFAULT_DATA_DIR)
         self.data_dir.mkdir(parents=True, exist_ok=True)
+        _chmod_owner_only(self.data_dir, 0o700)
 
         self._proc: subprocess.Popen[str] | None = None
         self._lifecycle_lock = threading.Lock()
@@ -147,11 +179,30 @@ class CodexBridgeClient:
             self._job_events.clear()
             self._finished_jobs.clear()
 
+    def _serialize_job_for_disk(self, job: dict[str, Any]) -> dict[str, Any]:
+        data = {k: v for k, v in job.items() if k != "exception"}
+        if self.telemetry.include_content:
+            return data
+        data["progress_note"] = ""
+        data["steps"] = [
+            {"ts": step.get("ts"), "kind": step.get("kind"), "label": step.get("kind") or ""}
+            for step in (data.get("steps") or [])
+            if isinstance(step, dict)
+        ]
+        result = data.get("result")
+        if isinstance(result, dict):
+            sanitized_result = dict(result)
+            sanitized_result.pop("text", None)
+            sanitized_result.pop("diff_stat", None)
+            data["result"] = sanitized_result
+        return data
+
     def _save_jobs_locked(self) -> None:
         self._jobs_path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self._jobs_path.with_suffix(".tmp")
-        serializable = [{k: v for k, v in job.items() if k != "exception"} for job in self._jobs.values()]
+        serializable = [self._serialize_job_for_disk(job) for job in self._jobs.values()]
         tmp.write_text(json.dumps(serializable, ensure_ascii=False), encoding="utf-8")
+        _chmod_owner_only(tmp)
         tmp.replace(self._jobs_path)
 
     @property
@@ -688,12 +739,16 @@ class CodexBridgeClient:
         try:
             if progress_cb:
                 progress_cb(tid, None, effective_model, effective_effort, "inProgress", "会话就绪")
-            turn_params: dict[str, Any] = {"threadId": tid, "input": [{"type": "text", "text": prompt}]}
-            if thread_id or cwd != meta.get("cwd") or effective_sandbox not in {sandbox, sandbox_type}:
-                policy: dict[str, Any] = {"type": sandbox_type, "networkAccess": False}
-                if sandbox_type == "workspaceWrite":
-                    policy.update(writableRoots=[], excludeTmpdirEnvVar=False, excludeSlashTmp=False)
-                turn_params.update(sandboxPolicy=policy, cwd=cwd, approvalPolicy="never")
+            policy: dict[str, Any] = {"type": sandbox_type, "networkAccess": False}
+            if sandbox_type == "workspaceWrite":
+                policy.update(writableRoots=[], excludeTmpdirEnvVar=False, excludeSlashTmp=False)
+            turn_params: dict[str, Any] = {
+                "threadId": tid,
+                "input": [{"type": "text", "text": prompt}],
+                "sandboxPolicy": policy,
+                "cwd": cwd,
+                "approvalPolicy": "never",
+            }
             if model:
                 turn_params["model"] = model
             if reasoning_effort:
@@ -950,6 +1005,8 @@ class CodexBridgeClient:
             raise ValueError("sandbox must be 'read-only' or 'workspace-write'.")
         if cwd is None or not os.path.isdir(cwd):
             raise ValueError(f"Working directory does not exist: {cwd}")
+        if mode == "task" and sandbox == "workspace-write":
+            _validate_write_cwd(cwd)
         defaults = read_codex_defaults()
         if not self._job_slots.acquire(blocking=False):
             raise RuntimeError("Task capacity reached (16); wait for a task to finish.")
@@ -1004,7 +1061,7 @@ class CodexBridgeClient:
                         job["model"] = m
                     if e:
                         job["reasoning_effort"] = e
-                    if note:
+                    if note and self.telemetry.include_content:
                         job["progress_note"] = note
                     hooks = tuple(self._job_progress_sinks.get(job_id, {}).values())
             if cancelled:
@@ -1020,11 +1077,12 @@ class CodexBridgeClient:
                         continue
 
         def on_milestone(kind: str, label: str) -> None:
+            safe_label = label if self.telemetry.include_content else kind
             with self._state_lock:
                 if job["status"] != "running":
                     return
                 steps = job["steps"]
-                steps.append({"ts": datetime.now().astimezone().isoformat(timespec="seconds"), "kind": kind, "label": label})
+                steps.append({"ts": datetime.now().astimezone().isoformat(timespec="seconds"), "kind": kind, "label": safe_label})
                 del steps[:-12]
             self.telemetry.record_step(call_id, kind, label)
 
@@ -1283,7 +1341,10 @@ class CodexBridgeClient:
             return
         try:
             self._quota_cache_path.parent.mkdir(parents=True, exist_ok=True)
-            self._quota_cache_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+            tmp = self._quota_cache_path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+            _chmod_owner_only(tmp)
+            tmp.replace(self._quota_cache_path)
         except OSError:
             pass
 

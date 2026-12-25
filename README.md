@@ -167,7 +167,8 @@ cd antigravity-codex-bridge
 | --- | --- | --- |
 | `CODEX_BIN` | 自动探测 | 手动指定官方 `codex` 可执行文件绝对路径 |
 | `CODEX_BRIDGE_DATA_DIR` | `<repo>/data` | 自定义本地状态与遥测数据目录 |
-| `CODEX_BRIDGE_LOG_CONTENT` | `1` | 设为 `0` 时，本地遥测不落盘提示词和回复预览 |
+| `CODEX_BRIDGE_LOG_CONTENT` | `1` | 设为 `0` 时，本地遥测与 `jobs.json` 均不落盘提示词、回复正文与 Diff 摘要 |
+| `CODEX_BRIDGE_ALLOWED_ROOTS` | 未限制 | 可选工作区白名单根目录（Windows 用 `;`、macOS/Linux 用 `:` 分隔）；设置后所有写任务（`codex_run_task` / `codex_start_task`）的 `cwd` 必须位于白名单目录内 |
 | `CODEX_BRIDGE_TELEMETRY` | `1` | 设为 `0` 时完全关闭本地 JSONL 调用历史记录 |
 | `CODEX_BRIDGE_AUTO_RELEASE` | `1` | 设为 `0` 时禁用空闲自动释放底层 `app-server` 进程 |
 | `CODEX_BRIDGE_SYNC_WAIT_SEC` | `120` | 同步工具默认最大等待秒数（范围 `0`–`150`） |

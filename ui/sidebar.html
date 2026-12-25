@@ -135,6 +135,11 @@
   let nextId = 1;
   const pending = new Map();
   let snapshot = null;
+  let trustedHostOrigin = null;
+
+  function postToHost(payload) {
+    window.parent.postMessage(payload, trustedHostOrigin || "*");
+  }
 
   function applyHostContext(ctx) {
     if (ctx && ctx.styles && ctx.styles.variables) {
@@ -148,7 +153,7 @@
     const id = nextId++;
     return new Promise((resolve, reject) => {
       pending.set(id, { resolve, reject });
-      window.parent.postMessage({ jsonrpc: "2.0", id, method, params: params || {} }, "*");
+      postToHost({ jsonrpc: "2.0", id, method, params: params || {} });
       setTimeout(() => {
         if (pending.has(id)) { pending.delete(id); reject(new Error("timeout")); }
       }, 15000);
@@ -156,8 +161,15 @@
   }
 
   window.addEventListener("message", (ev) => {
+    if (ev.source !== window.parent) return;
     const msg = ev.data;
     if (!msg || typeof msg !== "object" || msg.jsonrpc !== "2.0") return;
+    const origin = typeof ev.origin === "string" ? ev.origin : "";
+    if (trustedHostOrigin) {
+      if (origin !== trustedHostOrigin) return;
+    } else if (origin && origin !== "null") {
+      trustedHostOrigin = origin;
+    }
     if (msg.id != null && !msg.method) {
       const p = pending.get(msg.id);
       if (p) {
@@ -168,7 +180,7 @@
       return;
     }
     if (msg.method === "ping" && msg.id != null) {
-      window.parent.postMessage({ jsonrpc: "2.0", id: msg.id, result: {} }, "*");
+      postToHost({ jsonrpc: "2.0", id: msg.id, result: {} });
       return;
     }
     if (msg.method === "ui/notifications/host-context-changed") applyHostContext(msg.params);
@@ -192,8 +204,13 @@
   function qColor(rem) { return rem <= 15 ? "err" : rem <= 35 ? "warn" : ""; }
 
   function toFileUri(cwd, rel) {
-    const norm = (cwd.replace(/\\/g, "/").replace(/\/$/, "") + "/" + rel.replace(/\\/g, "/").replace(/^\//, ""));
-    return "file:///" + encodeURI(norm);
+    const base = String(cwd || "").replace(/\\/g, "/").replace(/\/+$/, "");
+    const tail = String(rel || "").replace(/\\/g, "/").replace(/^\/+/, "");
+    const combined = (base && tail ? `${base}/${tail}` : (base || tail)).replace(/^\/+/, "");
+    const encoded = combined.split("/").map((seg, idx) => (
+      idx === 0 && /^[A-Za-z]:$/.test(seg) ? seg : encodeURIComponent(seg)
+    )).join("/");
+    return "file:///" + encoded;
   }
 
   function render() {
@@ -311,7 +328,7 @@
         appCapabilities: {},
       });
       if (initRes && initRes.hostContext) applyHostContext(initRes.hostContext);
-      window.parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} }, "*");
+      postToHost({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} });
       await poll(true);
       setInterval(() => poll(false), 2500);
     } catch (_) {}

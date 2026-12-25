@@ -10,9 +10,19 @@ from __future__ import annotations
 
 from datetime import datetime
 import json
+import os
 from pathlib import Path
 import threading
 from typing import Any
+
+
+def _chmod_owner_only(path: Path, mode: int = 0o600) -> None:
+    if os.name == "nt":
+        return
+    try:
+        os.chmod(path, mode)
+    except OSError:
+        pass
 
 
 class SessionRegistry:
@@ -47,6 +57,7 @@ class SessionRegistry:
             json.dumps(self._sessions, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
+        _chmod_owner_only(tmp)
         tmp.replace(self.path)
 
     def list_sessions(self) -> list[dict[str, Any]]:

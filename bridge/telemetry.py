@@ -13,6 +13,15 @@ from typing import Any
 import uuid
 
 
+def _chmod_owner_only(path: Path, mode: int = 0o600) -> None:
+    if os.name == "nt":
+        return
+    try:
+        os.chmod(path, mode)
+    except OSError:
+        pass
+
+
 def _normalize_token_usage(raw: dict[str, Any] | None) -> dict[str, int] | None:
     if not isinstance(raw, dict):
         return None
@@ -147,7 +156,7 @@ class TelemetryStore:
                 "summary_preview": (summary_preview or "")[:500] if self.include_content else "",
                 "steps": [dict(step) for step in (active.get("steps") or [])[-8:]],
                 "changed_files": list(changed_files or []),
-                "diff_stat": (diff_stat or "")[:1500],
+                "diff_stat": (diff_stat or "")[:1500] if self.include_content else "",
                 "error": error,
             }
             self._append_record_locked(record)
@@ -164,10 +173,12 @@ class TelemetryStore:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             with self.path.open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+            _chmod_owner_only(self.path)
             lines = self.path.read_text(encoding="utf-8", errors="ignore").splitlines()
             if len(lines) > self.TRIM_THRESHOLD:
                 trimmed = lines[-self.MAX_RECORDS :]
                 self.path.write_text("\n".join(trimmed) + "\n", encoding="utf-8")
+                _chmod_owner_only(self.path)
             self._invalidate_cache_locked()
         except OSError:
             pass
