@@ -5,7 +5,7 @@
 <h1 align="center">Antigravity Codex Plugin</h1>
 
 <p align="center">
-  <strong>Google Antigravity 内で公式 OpenAI Codex をネイティブ実行 — リバースプロキシなし、Python 外部依存なし、フル機能ワークベンチ内蔵。</strong>
+  <strong>Antigravity を離れずに Gemini と Codex を併用 — ローカル stdio ブリッジ、Python 依存ゼロ、フル機能インタラクティブワークベンチ。</strong>
 </p>
 
 <p align="center">
@@ -14,8 +14,6 @@
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
   <a href="#セキュリティとプライバシー境界"><img src="https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-2ea44f" alt="Zero Dependencies" /></a>
-  <a href="#アーキテクチャ"><img src="https://img.shields.io/badge/Transport-Local%20Stdio%20Only-0969da" alt="Local Stdio Only" /></a>
-  <a href="#セキュリティとプライバシー境界"><img src="https://img.shields.io/badge/Reverse%20Proxy-None-2ea44f" alt="No Reverse Proxy" /></a>
 </p>
 
 <p align="center">
@@ -92,6 +90,11 @@ flowchart LR
 2. ローカルに公式 **OpenAI Codex**（CLI または Desktop）をインストールしログイン済み（`codex login`）
 3. **Google Antigravity**（または MCP 対応クライアント）
 
+| 導入方法 | 対応 OS | 含まれる内容・おすすめの用途 |
+| --- | --- | --- |
+| **方法 A — ネイティブ Antigravity プラグイン** | `macOS / Linux` | 完全なプラグインバンドル（MCP サーバー＋スキル＋フルページ＆サイドパネル UI＋POSIX 自動検出ランチャー） |
+| **方法 B — スタンドアロン MCP サーバー** | `Windows / macOS / Linux` | `install.py` / `install.bat` による標準 MCP 設定（POSIX シェル不要。ネイティブ Windows や他の MCP ホストに推奨） |
+
 ### 方法 A: Antigravity プラグインとしてインストール（推奨 — macOS / Linux）
 
 ```bash
@@ -118,6 +121,11 @@ python install.py
 - 書き込み前プレビュー: `python3 install.py --dry-run`
 - アンインストール: `python3 install.py --uninstall`
 - 動作確認とテスト: `python3 run_server.py --doctor && python3 -m unittest discover -s tests -v`
+
+### アップグレードとアンインストール
+
+- **方法 A（ネイティブプラグイン）**: `git -C ~/.gemini/config/plugins/codex-bridge pull` を実行し、**Plugins Manager** からプラグインを再起動してください。アンインストールする場合は無効化してから `~/.gemini/config/plugins/codex-bridge` を削除します。
+- **方法 B（スタンドアロン MCP）**: リポジトリ内で `git pull` を実行してください（パスが変わった場合はインストーラーを再実行）。アンインストールは `python3 install.py --uninstall`（Windows では `python install.py --uninstall`）を実行します。
 
 ---
 
@@ -151,6 +159,17 @@ python install.py
 
 - **モデル公開ツール（5）**: `codex_ask`、`codex_run_task`、`codex_task_status`（`status` / `wait` / `cancel`）、`codex_open_monitor`、`codex_open_status`
 - **App-Only ツール（10）**: `codex_app_discover_threads`、`codex_app_read_thread`、`codex_app_chat_send`、`codex_app_chat_poll`、`codex_app_chat_cancel`、`codex_app_models`、`codex_app_quota`、`codex_app_pins`、`codex_app_load_image`、`codex_app_suggest_reply`
+
+---
+
+## 掲載ディレクトリ
+
+<p>
+  <a href="https://www.tensorblock.co/mcp/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842"><img src="https://mcp-index.tensorblock.co/v1/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
+</p>
+
+- [Glama MCP Directory](https://glama.ai/mcp/servers/Yixuan0430/antigravity-codex-plugin)
+- [TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers)
 
 ---
 

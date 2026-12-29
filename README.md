@@ -5,7 +5,7 @@
 <h1 align="center">Antigravity Codex Plugin</h1>
 
 <p align="center">
-  <strong>Run OpenAI Codex natively inside Google Antigravity — zero reverse proxy, zero Python dependencies, full interactive workbench.</strong>
+  <strong>Use Gemini and Codex together, without leaving Antigravity — local stdio bridge, zero Python dependencies, full interactive workbench.</strong>
 </p>
 
 <p align="center">
@@ -14,8 +14,6 @@
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
   <a href="#security--privacy-boundaries"><img src="https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-2ea44f" alt="Zero Dependencies" /></a>
-  <a href="#architecture"><img src="https://img.shields.io/badge/Transport-Local%20Stdio%20Only-0969da" alt="Local Stdio Only" /></a>
-  <a href="#security--privacy-boundaries"><img src="https://img.shields.io/badge/Reverse%20Proxy-None-2ea44f" alt="No Reverse Proxy" /></a>
 </p>
 
 <p align="center">
@@ -61,7 +59,7 @@
 ## Why This Plugin?
 
 - **One Foreground App**: Keep Antigravity (Gemini) and Codex (ChatGPT Plus / Pro) side by side without switching windows or managing separate harnesses.
-- **Zero Account Risk**: Connects strictly over local `stdin/stdout` pipes to your official installed `codex` binary (`codex app-server --stdio`). No reverse proxy, no third-party relay, no credential scraping.
+- **No Third-Party Credential Relay**: Connects strictly over local `stdin/stdout` pipes to your official installed `codex` binary (`codex app-server --stdio`). No reverse proxy, no third-party relay, no credential scraping.
 - **Multi-Agent Loop**: Let Antigravity plan, decompose, and review while delegating focused implementation or independent code reviews to Codex — or chat directly with Codex in the built-in global and side panels.
 
 ---
@@ -100,6 +98,11 @@ flowchart LR
 1. **Python 3.11+** (standard library only; no third-party packages required)
 2. Official **OpenAI Codex** (CLI or Desktop) installed and logged in locally (`codex login`)
 3. **Google Antigravity** (or any MCP-compatible host)
+
+| Installation Mode | Platforms | What You Get |
+| --- | --- | --- |
+| **Option A — Native Antigravity Plugin** | `macOS / Linux` | Full Antigravity plugin (MCP server + bundled skill + native full-page & side-panel UI + POSIX auto-launcher) |
+| **Option B — Standalone MCP Server** | `Windows / macOS / Linux` | Standard MCP config via `install.py` / `install.bat` (no POSIX shell required; ideal for native Windows or any MCP host) |
 
 ### Option A: Install as an Antigravity Plugin (Recommended — macOS / Linux)
 
@@ -157,6 +160,11 @@ python3 run_server.py --doctor
 python3 -m unittest discover -s tests -v
 ```
 
+### Upgrade & Uninstall
+
+- **Plugin mode (Option A)**: Upgrade with `git -C ~/.gemini/config/plugins/codex-bridge pull`, then restart the plugin in **Plugins Manager**. To uninstall, disable **Codex Bridge** in **Plugins Manager** and remove `~/.gemini/config/plugins/codex-bridge`.
+- **Standalone mode (Option B)**: Upgrade with `git pull` inside the cloned repository (re-run `python3 install.py` if paths changed). To uninstall cleanly, run `python3 install.py --uninstall` (or `python install.py --uninstall` on Windows).
+
 ---
 
 ## Configuration & Environment Variables
@@ -213,6 +221,16 @@ All security invariants are automatically enforced by `tests/test_bridge.py`:
 
 - **macOS**: Local images over 300 KB are automatically downscaled via built-in `sips`.
 - **Linux / Windows**: Automatically falls back to ImageMagick (`magick` / `convert`) when installed; if unavailable and an image exceeds the 550 KB transport cap, a clear notice is returned instead of failing silently.
+
+---
+
+## Indexed In
+
+<p>
+  <a href="https://www.tensorblock.co/mcp/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842"><img src="https://mcp-index.tensorblock.co/v1/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
+</p>
+
+- Listed in [Glama MCP Directory](https://glama.ai/mcp/servers/Yixuan0430/antigravity-codex-plugin) and [TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers).
 
 ---
 
