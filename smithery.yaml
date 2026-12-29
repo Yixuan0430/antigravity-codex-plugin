@@ -1,0 +1,27 @@
+runtime: "container"
+build:
+  dockerfile: "Dockerfile"
+  dockerBuildPath: "."
+startCommand:
+  type: "stdio"
+  configSchema:
+    type: "object"
+    properties:
+      codexBridgeAutoRelease:
+        type: "string"
+        default: "1"
+        description: "Set to 1 to automatically release idle local codex app-server child processes."
+      codexBin:
+        type: "string"
+        description: "Optional explicit path to the local official codex executable."
+  commandFunction: |-
+    (config) => ({
+      command: "python",
+      args: ["run_server.py"],
+      env: {
+        CODEX_BRIDGE_AUTO_RELEASE: config.codexBridgeAutoRelease || "1",
+        ...(config.codexBin ? { CODEX_BIN: config.codexBin } : {})
+      }
+    })
+exampleConfig:
+  codexBridgeAutoRelease: "1"

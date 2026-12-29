@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "antigravity-codex-plugin"
+version = "1.2.1"
+description = "Run local OpenAI Codex natively inside Google Antigravity via stdio with zero Python dependencies."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "Yixuan0430" }]
+keywords = [
+  "antigravity",
+  "codex",
+  "mcp",
+  "mcp-server",
+  "mcp-app",
+  "openai-codex",
+  "google-antigravity",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Build Tools",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Yixuan0430/antigravity-codex-plugin"
+Repository = "https://github.com/Yixuan0430/antigravity-codex-plugin"
+Issues = "https://github.com/Yixuan0430/antigravity-codex-plugin/issues"
+
+[project.scripts]
+antigravity-codex-plugin = "run_server:main"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["run_server.py", "bridge", "ui"]
+sources = { "" = "" }
