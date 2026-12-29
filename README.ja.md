@@ -35,6 +35,14 @@
 
 ## プレビュー
 
+<p align="center">
+  <a href="https://github.com/Yixuan0430/antigravity-codex-plugin/releases/download/v1.2.1/demo.mp4">
+    <img src="docs/demo/demo.gif" alt="実機デモ — Google Antigravity 内で Gemini と Codex を連携" width="100%" />
+  </a>
+  <br />
+  <sub><b>27 秒の実機デモ</b> — <code>codex_open_status</code> 起動、Effort スプリングスライダー、Codex ライブ修正、ワンクリック <code>Send to chat</code>、Ghost-Text <code>Tab</code> 補完、コンテキスト残量リング＆フルワークベンチ · <a href="https://github.com/Yixuan0430/antigravity-codex-plugin/releases/download/v1.2.1/demo.mp4">1080p HD MP4 を視聴</a></sub>
+</p>
+
 <table>
   <tr>
     <td width="50%">

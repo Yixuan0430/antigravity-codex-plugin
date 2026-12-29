@@ -35,6 +35,14 @@
 
 ## 界面预览
 
+<p align="center">
+  <a href="https://github.com/Yixuan0430/antigravity-codex-plugin/releases/download/v1.2.1/demo.mp4">
+    <img src="docs/demo/demo.gif" alt="实机演示 — 在 Google Antigravity 中同步协作 Gemini 与 Codex" width="100%" />
+  </a>
+  <br />
+  <sub><b>27 秒实机演示</b> — Gemini 调起 <code>codex_open_status</code>、Effort 弹簧滑块、Codex 实时流式修复、一键 <code>Send to chat</code> 回传、Ghost-Text <code>Tab</code> 补全、上下文环与全页工作台 · <a href="https://github.com/Yixuan0430/antigravity-codex-plugin/releases/download/v1.2.1/demo.mp4">观看 1080p 高清 MP4</a></sub>
+</p>
+
 <table>
   <tr>
     <td width="50%">
