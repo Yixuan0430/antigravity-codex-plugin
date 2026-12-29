@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "codex": {
+      "command": "${PLUGIN_ROOT}/bin/codex-bridge-server",
+      "args": [],
+      "env": {
+        "CODEX_BRIDGE_DATA_DIR": "${PLUGIN_DATA}",
+        "CODEX_BRIDGE_AUTO_RELEASE": "1"
+      }
+    }
+  }
+}

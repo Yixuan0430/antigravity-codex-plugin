@@ -105,6 +105,19 @@ def find_codex_exe(
     if which_bin:
         candidates.append(which_bin)
 
+    if sys.platform != "win32":
+        home = Path.home()
+        candidates.extend(
+            [
+                str(home / ".local" / "bin" / "codex"),
+                "/opt/homebrew/bin/codex",
+                "/usr/local/bin/codex",
+                str(home / ".npm-global" / "bin" / "codex"),
+                "/Applications/Codex.app/Contents/Resources/codex",
+                "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+            ]
+        )
+
     for candidate in candidates:
         if candidate and os.path.isfile(candidate):
             return os.path.normpath(candidate)
@@ -124,6 +137,7 @@ def read_codex_defaults(codex_home: Path | None = None) -> dict[str, Any]:
         "default_model": None,
         "default_reasoning_effort": None,
         "service_tier": None,
+        "sandbox_mode": None,
         "cached_models": {},
     }
 
@@ -133,6 +147,7 @@ def read_codex_defaults(codex_home: Path | None = None) -> dict[str, Any]:
             defaults["default_model"] = parsed.get("model")
             defaults["default_reasoning_effort"] = parsed.get("model_reasoning_effort")
             defaults["service_tier"] = parsed.get("service_tier")
+            defaults["sandbox_mode"] = parsed.get("sandbox_mode")
         except (OSError, tomllib.TOMLDecodeError):
             pass
 
@@ -143,18 +158,66 @@ def read_codex_defaults(codex_home: Path | None = None) -> dict[str, Any]:
                 slug = item.get("slug")
                 if not slug:
                     continue
+                raw_ctx = item.get("context_window")
+                ctx_window = int(raw_ctx) if isinstance(raw_ctx, (int, float)) and raw_ctx > 0 else None
+                raw_eff_pct = item.get("effective_context_window_percent")
+                eff_pct = int(raw_eff_pct) if isinstance(raw_eff_pct, (int, float)) and 0 < raw_eff_pct <= 100 else 100
+                eff_window = int(ctx_window * eff_pct // 100) if ctx_window else None
+                raw_tiers = item.get("service_tiers") or []
+                service_tiers = [
+                    {
+                        "id": str(t.get("id") or ""),
+                        "name": str(t.get("name") or t.get("id") or ""),
+                        "description": str(t.get("description") or ""),
+                    }
+                    for t in raw_tiers
+                    if isinstance(t, dict) and t.get("id")
+                ]
+                add_speed = [str(s) for s in (item.get("additional_speed_tiers") or []) if isinstance(s, str) and s.strip()]
                 defaults["cached_models"][slug] = {
                     "slug": slug,
                     "display_name": item.get("display_name") or slug,
                     "description": item.get("description") or "",
                     "default_reasoning_level": item.get("default_reasoning_level"),
                     "supported_reasoning_levels": [
-                        lvl.get("effort")
+                        lvl.get("reasoningEffort") or lvl.get("effort")
                         for lvl in (item.get("supported_reasoning_levels") or [])
-                        if lvl.get("effort")
+                        if isinstance(lvl, dict) and (lvl.get("reasoningEffort") or lvl.get("effort"))
+                    ],
+                    "context_window": ctx_window,
+                    "effective_context_window_percent": eff_pct,
+                    "effective_context_window": eff_window,
+                    "service_tiers": service_tiers,
+                    "additional_speed_tiers": add_speed,
+                    "default_service_tier": item.get("default_service_tier"),
+                    "input_modalities": [
+                        str(m) for m in (item.get("input_modalities") or ["text", "image"]) if isinstance(m, str)
                     ],
                 }
         except (OSError, ValueError):
             pass
 
     return defaults
+
+
+def resolve_model_context_window(
+    model: str | None,
+    defaults: dict[str, Any] | None = None,
+) -> tuple[int, int]:
+    """Return (effective_context_window, raw_context_window) for a model slug."""
+    info = defaults if defaults is not None else read_codex_defaults()
+    cached = info.get("cached_models") or {}
+    target_slug = (model or info.get("default_model") or "").strip()
+    meta = cached.get(target_slug) if target_slug else None
+    if meta is None and target_slug:
+        lower = target_slug.lower()
+        for slug, entry in cached.items():
+            if slug.lower() == lower:
+                meta = entry
+                break
+    if isinstance(meta, dict):
+        raw_ctx = meta.get("context_window")
+        eff_ctx = meta.get("effective_context_window")
+        if isinstance(raw_ctx, int) and raw_ctx > 0:
+            return (eff_ctx if isinstance(eff_ctx, int) and eff_ctx > 0 else raw_ctx, raw_ctx)
+    return (258400, 272000)

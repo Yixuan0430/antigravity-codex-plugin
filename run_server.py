@@ -2,20 +2,26 @@
 
 Features:
 - Pure local `codex app-server --stdio` bridge (zero reverse proxy, zero network libs).
-- Named multi-session routing (`session_name` -> persistent `thread_id`) plus discovery
-  of existing local Codex CLI/App threads via `codex_discover_threads`.
-- Built-in Antigravity MCP App UI: Global Monitor Dashboard (5h/weekly quota, named
-  sessions, call history) and Right-Pane Live Status Sidebar.
+- Streamlined 15-tool surface: 5 model-visible tools + 10 app-only UI tools.
+- Native official Codex threads, full sandbox support (`read-only`, `workspace-write`,
+  `danger-full-access`), live streaming, pinned threads, 5h/weekly quota & ghost-text reply.
 """
 
 from __future__ import annotations
 
-import base64
+import sys
+
+if sys.version_info < (3, 11):
+    sys.stderr.write(
+        f"Error: local-codex-bridge requires Python 3.11+ (current: {sys.version.split()[0]}). "
+        "Install Python 3.11+ or set CODEX_BRIDGE_PYTHON.\n"
+    )
+    sys.exit(1)
+
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
-import sys
 import threading
 import time
 from typing import Any
@@ -29,201 +35,180 @@ SIDEBAR_URI = "ui://local-codex/sidebar.html"
 DASHBOARD_URI = "ui://local-codex/dashboard.html"
 MIME_MCP_APP = "text/html;profile=mcp-app"
 UI_DIR = Path(__file__).resolve().parent / "ui"
-ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 MAX_STRUCTURED_BYTES = 512 * 1024
 MAX_CONCURRENT_WAITS = 6
 PROGRESS_INTERVAL_SEC = 1.0
 SYNC_WAIT_SCHEMA = {"type": "number", "minimum": 0, "maximum": MAX_SAFE_WAIT_SEC, "default": DEFAULT_SYNC_WAIT_SEC}
+EFFORT_ENUM = ["low", "medium", "high", "xhigh", "max", "ultra", "persistent"]
+SANDBOX_ENUM = ["read-only", "workspace-write", "danger-full-access"]
 
 RESOURCES: list[dict[str, Any]] = [
     {
         "uri": SIDEBAR_URI,
         "name": "Codex 实时状态",
-        "description": "右侧边栏：实时显示当前 Codex 任务进度、所属会话、步骤与改动文件。",
+        "description": "右侧边栏：原生 Codex 分屏对话工作台与实时任务进度。",
         "mimeType": MIME_MCP_APP,
         "_meta": {"ui": {"prefersBorder": False}},
     },
     {
         "uri": DASHBOARD_URI,
         "name": "Codex 控制台",
-        "description": "全局监控面板：5小时/周额度、命名会话路由表、历史记录与 Token 统计。",
+        "description": "全局全页工作台：原生历史会话、多轮流式对话、置顶与 5小时/周额度。",
         "mimeType": MIME_MCP_APP,
         "_meta": {"ui": {"prefersBorder": False}},
     },
 ]
 
 TOOLS: list[dict[str, Any]] = [
-    {
-        "name": "codex_list_models",
-        "description": "列出本机官方 Codex 可用模型、默认配置及二进制路径。",
-        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
-        "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
-    },
-    {
-        "name": "codex_discover_threads",
-        "description": "列出本机官方 Codex 已有历史会话（thread_id、标题、目录、摘要），方便绑定到命名路由（如“工程推进”）。",
-        "inputSchema": {
-            "type": "object",
-            "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}},
-            "additionalProperties": False,
-        },
-        "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
-    },
-    {
-        "name": "codex_manage_sessions",
-        "description": "管理命名会话路由表（list 列出 / bind 绑定中文会话名到 thread_id / unbind 解绑）。",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "action": {"type": "string", "enum": ["list", "bind", "unbind"]},
-                "session_name": {"type": "string", "description": "会话别名，例如 工程推进、前端改造、排障"},
-                "thread_id": {"type": "string", "description": "官方 Codex thread_id（bind 时必填）"},
-                "role": {"type": "string", "description": "可选：该会话职责说明"},
-                "cwd": {"type": "string", "description": "可选：默认工作目录"},
-            },
-            "required": ["action"],
-            "additionalProperties": False,
-        },
-        "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
-    },
+    # ── Model-visible tools (strictly 5) ────────────────────────────────────
     {
         "name": "codex_ask",
-        "description": "向本机 Codex 发起只读提问、方案评审或根因排查。支持传 session_name 自动路由到对应会话，或传 thread_id 续聊。",
+        "description": "向本机官方 Codex 发起只读提问、方案评审或独立 Code Review（read-only 沙箱且允许联网，不修改本地文件；支持传 thread_id 续聊）。",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "prompt": {"type": "string", "minLength": 1},
-                "session_name": {"type": "string", "description": "可选命名会话路由（如 工程推进、排障）"},
                 "thread_id": {"type": "string"},
                 "cwd": {"type": "string"},
                 "model": {"type": "string"},
-                "reasoning_effort": {"type": "string", "enum": ["low", "medium", "high", "xhigh", "max"]},
+                "reasoning_effort": {"type": "string", "enum": EFFORT_ENUM},
+                "service_tier": {"type": "string", "description": "可选：服务速度档位（如 priority / fast / default）"},
                 "timeout_sec": {"type": "number", "minimum": 10, "maximum": 3600, "default": 600},
                 "sync_wait_sec": SYNC_WAIT_SCHEMA.copy(),
             },
             "required": ["prompt"],
             "additionalProperties": False,
         },
-        "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": True},
     },
     {
         "name": "codex_run_task",
-        "description": "将拆解好的开发/修改任务派发给本机 Codex 执行（默认 workspace-write，禁联网）。支持通过 session_name 精准路由到“工程推进”或其他指定会话。",
+        "description": "将开发/修改/终端任务派发给本机官方 Codex 执行（支持 read-only / workspace-write / danger-full-access，默认遵循 ~/.codex/config.toml 或回退至 workspace-write；cwd 可选，未填时自动创建隔离工作目录）。",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "prompt": {"type": "string", "minLength": 1},
-                "cwd": {"type": "string", "minLength": 1},
-                "session_name": {"type": "string", "description": "可选命名会话路由（如 工程推进、排障）；首次使用会自动建会话并保存映射"},
+                "cwd": {"type": "string"},
+                "sandbox": {"type": "string", "enum": SANDBOX_ENUM},
                 "thread_id": {"type": "string"},
                 "model": {"type": "string"},
-                "reasoning_effort": {"type": "string", "enum": ["low", "medium", "high", "xhigh", "max"]},
-                "sandbox": {"type": "string", "enum": ["workspace-write", "read-only"], "default": "workspace-write"},
+                "reasoning_effort": {"type": "string", "enum": EFFORT_ENUM},
+                "service_tier": {"type": "string", "description": "可选：服务速度档位（如 priority / fast / default）"},
                 "timeout_sec": {"type": "number", "minimum": 10, "maximum": 3600, "default": 900},
                 "sync_wait_sec": SYNC_WAIT_SCHEMA.copy(),
-            },
-            "required": ["prompt", "cwd"],
-            "additionalProperties": False,
-        },
-        "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
-    },
-    {
-        "name": "codex_start_task",
-        "description": "以后台异步方式启动耗时较长的 Codex 任务，立即返回 job_id。",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "prompt": {"type": "string", "minLength": 1},
-                "cwd": {"type": "string", "minLength": 1},
-                "session_name": {"type": "string"},
-                "thread_id": {"type": "string"},
-                "model": {"type": "string"},
-                "reasoning_effort": {"type": "string", "enum": ["low", "medium", "high", "xhigh", "max"]},
-                "sandbox": {"type": "string", "enum": ["workspace-write", "read-only"], "default": "workspace-write"},
-                "timeout_sec": {"type": "number", "minimum": 10, "maximum": 7200, "default": 1800},
             },
             "required": ["prompt"],
             "additionalProperties": False,
         },
-        "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
+        "annotations": {"readOnlyHint": False, "destructiveHint": True, "openWorldHint": True},
     },
     {
         "name": "codex_task_status",
-        "description": "查询异步 Codex 任务进度或等待其完成。",
+        "description": "查询、继续等待或取消已转入后台执行（handoff）的 Codex 任务（action: status / wait / cancel）。",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "job_id": {"type": "string", "minLength": 1},
-                "wait_sec": {"type": "number", "minimum": 0, "maximum": MAX_SAFE_WAIT_SEC, "default": 0},
+                "action": {"type": "string", "enum": ["status", "wait", "cancel"], "default": "status"},
+                "wait_sec": {"type": "number", "minimum": 5, "maximum": MAX_SAFE_WAIT_SEC, "default": 60},
             },
             "required": ["job_id"],
-            "additionalProperties": False,
-        },
-        "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
-    },
-    {
-        "name": "codex_cancel_task",
-        "description": "中断正在运行的异步 Codex 任务。",
-        "inputSchema": {
-            "type": "object",
-            "properties": {"job_id": {"type": "string", "minLength": 1}},
-            "required": ["job_id"],
-            "additionalProperties": False,
-        },
-        "annotations": {"readOnlyHint": False, "destructiveHint": True, "openWorldHint": False},
-    },
-    {
-        "name": "codex_manage_threads",
-        "description": "管理当前进程跟踪的活跃 thread（list / close / reset 重启底层 app-server）。",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "action": {"type": "string", "enum": ["list", "close", "reset"]},
-                "thread_id": {"type": "string"},
-            },
-            "required": ["action"],
             "additionalProperties": False,
         },
         "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
     },
     {
         "name": "codex_open_monitor",
-        "description": "打开全局 Codex 控制台（5小时/周额度、命名会话路由、调用历史与 Token 统计）。",
-        "inputSchema": {
-            "type": "object",
-            "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 60}},
-            "additionalProperties": False,
-        },
+        "description": "打开全局全页 Codex 工作台（原生历史会话、流式多轮对话、5小时/周额度与置顶管理）。",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
         "_meta": {
             "ui": {"resourceUri": DASHBOARD_URI},
-            "com.google.antigravity/ui": {"entrypoints": [{"type": "global", "title": "Codex 控制台"}]},
+            "com.google.antigravity/ui": {"entrypoints": [{"type": "global", "title": "Codex"}]},
         },
     },
     {
         "name": "codex_open_status",
-        "description": "打开右侧边栏 Codex 实时执行状态监控。",
+        "description": "打开右侧边栏 Codex 分屏工作台（支持直接多轮对话、附为当前对话上下文及实时状态）。",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
         "_meta": {
             "ui": {"resourceUri": SIDEBAR_URI},
-            "com.google.antigravity/ui": {"entrypoints": [{"type": "aux_pane", "title": "Codex 状态"}]},
+            "com.google.antigravity/ui": {
+                "entrypoints": [{"type": "aux_pane", "title": "Codex", "hideFloatingComposer": True}]
+            },
         },
     },
-    # App-only tools (visible only to our local UI iframes, hidden from LLM)
+    # ── App-only tools (strictly 10, hidden from LLM) ───────────────────────
     {
-        "name": "codex_get_telemetry",
-        "description": "App-only: fetch telemetry snapshot and named sessions.",
+        "name": "codex_app_discover_threads",
+        "description": "App-only: list native local Codex threads along with defaults, pins, and active jobs.",
         "inputSchema": {
             "type": "object",
-            "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 60}},
+            "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}},
             "additionalProperties": False,
         },
         "_meta": {"ui": {"visibility": ["app"]}},
     },
     {
-        "name": "codex_clear_telemetry",
-        "description": "App-only: clear local telemetry JSONL.",
+        "name": "codex_app_read_thread",
+        "description": "App-only: load real message history, images, citations, steps, and real context usage from an existing Codex thread.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "thread_id": {"type": "string", "minLength": 1},
+                "max_turns": {"type": "integer", "minimum": 1, "maximum": 200, "default": 40},
+                "before_turn": {"type": "integer", "minimum": 0, "description": "Optional exclusive turn index for loading earlier turns."},
+            },
+            "required": ["thread_id"],
+            "additionalProperties": False,
+        },
+        "_meta": {"ui": {"visibility": ["app"]}},
+    },
+    {
+        "name": "codex_app_chat_send",
+        "description": "App-only: send a message to Codex on a native thread (or start a new one) and run an async turn.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "prompt": {"type": "string", "minLength": 1},
+                "thread_id": {"type": "string"},
+                "sandbox": {"type": "string", "enum": SANDBOX_ENUM},
+                "cwd": {"type": "string"},
+                "model": {"type": "string"},
+                "reasoning_effort": {"type": "string"},
+                "service_tier": {"type": "string"},
+            },
+            "required": ["prompt"],
+            "additionalProperties": False,
+        },
+        "_meta": {"ui": {"visibility": ["app"]}},
+    },
+    {
+        "name": "codex_app_chat_poll",
+        "description": "App-only: poll live streaming text, thinking, steps, thread_id, and completion for a UI chat job.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"job_id": {"type": "string", "minLength": 1}},
+            "required": ["job_id"],
+            "additionalProperties": False,
+        },
+        "_meta": {"ui": {"visibility": ["app"]}},
+    },
+    {
+        "name": "codex_app_chat_cancel",
+        "description": "App-only: cancel a running UI chat job.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"job_id": {"type": "string", "minLength": 1}},
+            "required": ["job_id"],
+            "additionalProperties": False,
+        },
+        "_meta": {"ui": {"visibility": ["app"]}},
+    },
+    {
+        "name": "codex_app_models",
+        "description": "App-only: list locally available official Codex models and user config defaults.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
         "_meta": {"ui": {"visibility": ["app"]}},
     },
@@ -232,27 +217,20 @@ TOOLS: list[dict[str, Any]] = [
         "description": "App-only: fetch official 5h/weekly quota via account/rateLimits/read.",
         "inputSchema": {
             "type": "object",
-            "properties": {"force": {"type": "boolean", "default": False}},
+            "properties": {"refresh": {"type": "boolean", "default": False}},
             "additionalProperties": False,
         },
         "_meta": {"ui": {"visibility": ["app"]}},
     },
     {
-        "name": "codex_app_health",
-        "description": "App-only: inspect local bridge health.",
-        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
-        "_meta": {"ui": {"visibility": ["app"]}},
-    },
-    {
-        "name": "codex_app_sessions",
-        "description": "App-only: list or modify named sessions from dashboard.",
+        "name": "codex_app_pins",
+        "description": "App-only: manage pinned native Codex threads (list / pin / unpin).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "action": {"type": "string", "enum": ["list", "bind", "unbind"]},
-                "session_name": {"type": "string"},
+                "action": {"type": "string", "enum": ["list", "pin", "unpin"]},
                 "thread_id": {"type": "string"},
-                "role": {"type": "string"},
+                "title": {"type": "string"},
                 "cwd": {"type": "string"},
             },
             "required": ["action"],
@@ -261,31 +239,32 @@ TOOLS: list[dict[str, Any]] = [
         "_meta": {"ui": {"visibility": ["app"]}},
     },
     {
-        "name": "codex_app_discover_threads",
-        "description": "App-only: list local Codex threads for one-click binding.",
+        "name": "codex_app_load_image",
+        "description": "App-only: safely load a local image (path, file:// URI, or relative to cwd) as a size-bounded data URI.",
         "inputSchema": {
             "type": "object",
-            "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}},
+            "properties": {
+                "path": {"type": "string", "minLength": 1},
+                "cwd": {"type": "string"},
+                "max_edge": {"type": "integer", "minimum": 160, "maximum": 2000, "default": 1400},
+            },
+            "required": ["path"],
             "additionalProperties": False,
         },
         "_meta": {"ui": {"visibility": ["app"]}},
     },
     {
-        "name": "codex_app_models",
-        "description": "App-only: list locally available official Codex models.",
-        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
-        "_meta": {"ui": {"visibility": ["app"]}},
-    },
-    {
-        "name": "codex_app_threads",
-        "description": "App-only: manage active app-server threads (list/close/reset).",
+        "name": "codex_app_suggest_reply",
+        "description": "App-only: predict a short ghost-text follow-up reply for the chat composer (native first, ephemeral lightweight fallback).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "action": {"type": "string", "enum": ["list", "close", "reset"]},
                 "thread_id": {"type": "string"},
+                "last_assistant_text": {"type": "string"},
+                "last_user_text": {"type": "string"},
+                "cwd": {"type": "string"},
+                "force": {"type": "boolean", "default": False},
             },
-            "required": ["action"],
             "additionalProperties": False,
         },
         "_meta": {"ui": {"visibility": ["app"]}},
@@ -307,21 +286,10 @@ def _bound_structured(data: dict[str, Any]) -> dict[str, Any]:
     if len(encoded) <= MAX_STRUCTURED_BYTES:
         return data
     bounded = dict(data)
-    for k, lim in (("text", 8000), ("diff_stat", 4000)):
-        val = bounded.get(k)
-        if isinstance(val, str) and len(val) > lim:
-            bounded[k] = val[:lim] + "\n...[truncated]"
+    val = bounded.get("text")
+    if isinstance(val, str) and len(val) > 8000:
+        bounded["text"] = val[:8000] + "\n...[truncated]"
     return bounded
-
-
-def _asset_data_uri(filename: str) -> str:
-    path = ASSETS_DIR / filename
-    if not path.is_file():
-        return ""
-    ext = path.suffix.lower()
-    mime = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif"}.get(ext, "image/png")
-    encoded = base64.b64encode(path.read_bytes()).decode("ascii")
-    return f"data:{mime};base64,{encoded}"
 
 
 def _read_ui_resource(uri: str) -> str:
@@ -331,16 +299,7 @@ def _read_ui_resource(uri: str) -> str:
         raise LookupError(f"Unknown UI resource: {uri}")
     if not target.is_file():
         raise FileNotFoundError(f"UI file not found: {target}")
-    html = target.read_text(encoding="utf-8")
-    replacements = {
-        "{{MASCOT_ORB_URI}}": _asset_data_uri("mascot_orb.png"),
-        "{{MASCOT_CHIBI_URI}}": _asset_data_uri("mascot_chibi.png"),
-        "{{MASCOT_STANDEE_URI}}": _asset_data_uri("mascot_standee.png"),
-    }
-    for token, data_uri in replacements.items():
-        if token in html:
-            html = html.replace(token, data_uri)
-    return html
+    return target.read_text(encoding="utf-8")
 
 
 def _req_str(args: dict[str, Any], key: str) -> str:
@@ -365,18 +324,6 @@ def _call_tool(
         deadline = received_at + min(requested, MAX_SAFE_WAIT_SEC) if received_at is not None else None
         return requested, deadline
 
-    if name in {"codex_list_models", "codex_app_models"}:
-        return client.list_models()
-    if name in {"codex_discover_threads", "codex_app_discover_threads"}:
-        return client.discover_codex_threads(limit=int(args.get("limit", 20)))
-    if name in {"codex_manage_sessions", "codex_app_sessions"}:
-        return client.manage_sessions(
-            action=_req_str(args, "action"),
-            session_name=args.get("session_name"),
-            thread_id=args.get("thread_id"),
-            role=args.get("role", ""),
-            cwd=args.get("cwd"),
-        )
     if name == "codex_ask":
         req = _validate_wait(args["sync_wait_sec"], "sync_wait_sec") if "sync_wait_sec" in args else _resolve_sync_wait(None)
         sw, dl = wait_budget(req)
@@ -384,8 +331,8 @@ def _call_tool(
             prompt=_req_str(args, "prompt"),
             model=args.get("model"),
             reasoning_effort=args.get("reasoning_effort"),
+            service_tier=args.get("service_tier"),
             thread_id=args.get("thread_id"),
-            session_name=args.get("session_name"),
             cwd=args.get("cwd"),
             timeout_sec=args.get("timeout_sec"),
             sync_wait_sec=sw,
@@ -397,43 +344,88 @@ def _call_tool(
         sw, dl = wait_budget(req)
         return client.run_task(
             prompt=_req_str(args, "prompt"),
-            cwd=_req_str(args, "cwd"),
+            cwd=args.get("cwd"),
             model=args.get("model"),
             reasoning_effort=args.get("reasoning_effort"),
-            sandbox=args.get("sandbox", "workspace-write"),
+            service_tier=args.get("service_tier"),
+            sandbox=args.get("sandbox"),
             thread_id=args.get("thread_id"),
-            session_name=args.get("session_name"),
             timeout_sec=args.get("timeout_sec"),
             sync_wait_sec=sw,
             deadline=dl,
             progress_hook=progress_hook,
         )
-    if name == "codex_start_task":
-        return client.start_task(
+    if name == "codex_task_status":
+        job_id = _req_str(args, "job_id")
+        action = str(args.get("action") or "status").strip()
+        if action not in {"status", "wait", "cancel"}:
+            raise ValueError("Parameter 'action' must be one of: 'status', 'wait', 'cancel'.")
+        if action == "cancel":
+            return client.cancel_task(job_id)
+        if action == "wait":
+            req = _validate_wait(args["wait_sec"], "wait_sec") if "wait_sec" in args else 60.0
+            if req < 5.0:
+                raise ValueError(f"Parameter 'wait_sec' must be a number between 5 and {MAX_SAFE_WAIT_SEC:g}.")
+            sw, dl = wait_budget(req)
+            snap = client.task_status(job_id, wait_sec=sw, deadline=dl, progress_hook=progress_hook)
+        else:
+            snap = client.task_status(job_id, wait_sec=0.0)
+        if snap.get("status") in {"running", "cancelling"}:
+            snap["next_action"] = (
+                f"Task is still running. Call codex_task_status(job_id='{job_id}', action='wait') "
+                "to continue waiting, or action='cancel' to interrupt."
+            )
+        return snap
+    if name in {"codex_open_monitor", "codex_open_status"}:
+        return client.get_panel_state()
+    if name == "codex_app_discover_threads":
+        return client.discover_codex_threads(limit=int(args.get("limit", 20)))
+    if name == "codex_app_read_thread":
+        before = args.get("before_turn")
+        return client.read_codex_thread(
+            _req_str(args, "thread_id"),
+            max_turns=int(args.get("max_turns", 40)),
+            before_turn=int(before) if before is not None else None,
+        )
+    if name == "codex_app_chat_send":
+        return client.app_chat_send(
             prompt=_req_str(args, "prompt"),
+            thread_id=args.get("thread_id"),
+            sandbox=args.get("sandbox"),
             cwd=args.get("cwd"),
             model=args.get("model"),
             reasoning_effort=args.get("reasoning_effort"),
-            sandbox=args.get("sandbox", "workspace-write"),
-            thread_id=args.get("thread_id"),
-            session_name=args.get("session_name"),
-            timeout_sec=args.get("timeout_sec"),
+            service_tier=args.get("service_tier"),
         )
-    if name == "codex_task_status":
-        ws, dl = wait_budget(_validate_wait(args.get("wait_sec", 0.0), "wait_sec"))
-        return client.task_status(job_id=_req_str(args, "job_id"), wait_sec=ws, deadline=dl, progress_hook=progress_hook)
-    if name == "codex_cancel_task":
-        return client.cancel_task(job_id=_req_str(args, "job_id"))
-    if name in {"codex_manage_threads", "codex_app_threads"}:
-        return client.manage_threads(action=_req_str(args, "action"), thread_id=args.get("thread_id"))
-    if name in {"codex_open_monitor", "codex_open_status", "codex_get_telemetry"}:
-        return client.get_telemetry(limit=int(args.get("limit", 60)))
-    if name == "codex_clear_telemetry":
-        return client.clear_telemetry()
+    if name == "codex_app_chat_poll":
+        return client.app_chat_poll(job_id=_req_str(args, "job_id"))
+    if name == "codex_app_chat_cancel":
+        return client.app_chat_cancel(job_id=_req_str(args, "job_id"))
+    if name == "codex_app_models":
+        return client.list_models()
     if name == "codex_app_quota":
-        return client.get_rate_limits(force=bool(args.get("force", False)))
-    if name == "codex_app_health":
-        return client.run_doctor()
+        return client.get_quota(refresh=bool(args.get("refresh", args.get("force", False))))
+    if name == "codex_app_pins":
+        return client.manage_pins(
+            action=_req_str(args, "action"),
+            thread_id=args.get("thread_id"),
+            title=args.get("title") or "",
+            cwd=args.get("cwd") or "",
+        )
+    if name == "codex_app_load_image":
+        return client.load_local_image(
+            _req_str(args, "path"),
+            cwd=args.get("cwd"),
+            max_edge=int(args.get("max_edge", 1400)),
+        )
+    if name == "codex_app_suggest_reply":
+        return client.suggest_reply(
+            thread_id=args.get("thread_id"),
+            last_assistant_text=args.get("last_assistant_text"),
+            last_user_text=args.get("last_user_text"),
+            cwd=args.get("cwd"),
+            force=bool(args.get("force", False)),
+        )
     raise LookupError(f"Unknown tool: {name}")
 
 
@@ -481,6 +473,34 @@ def handle_message(
             raise ValueError("Invalid tools/call parameters.")
         try:
             data = _call_tool(client, name, args, received_at=received_at, can_wait=can_wait, progress_hook=progress_hook)
+            if name == "codex_app_load_image":
+                summary = {k: data.get(k) for k in ("ok", "name", "mime", "bytes", "original_bytes", "scaled", "error") if k in data}
+                return {
+                    "content": [{"type": "text", "text": json.dumps(summary, ensure_ascii=False)}],
+                    "structuredContent": data,
+                }
+            if name == "codex_app_read_thread":
+                summary = {
+                    k: data.get(k)
+                    for k in (
+                        "thread_id",
+                        "name",
+                        "model",
+                        "service_tier",
+                        "total_turns",
+                        "returned_turns",
+                        "has_more",
+                        "context_tokens",
+                        "context_window",
+                        "initial_suggestion_source",
+                    )
+                    if k in data
+                }
+                summary["has_initial_suggestion"] = bool(data.get("initial_suggestion"))
+                return {
+                    "content": [{"type": "text", "text": json.dumps(summary, ensure_ascii=False)}],
+                    "structuredContent": data,
+                }
             return {
                 "content": [{"type": "text", "text": json.dumps(data, ensure_ascii=False)}],
                 "structuredContent": _bound_structured(data),
@@ -553,6 +573,7 @@ def main(argv: list[str] | None = None) -> int:
     with (
         ThreadPoolExecutor(max_workers=4, thread_name_prefix="mcp-ctrl") as control_pool,
         ThreadPoolExecutor(max_workers=8, thread_name_prefix="mcp-wait") as wait_pool,
+        ThreadPoolExecutor(max_workers=2, thread_name_prefix="mcp-suggest") as suggest_pool,
     ):
         for raw_line in sys.stdin.buffer:
             line = raw_line.strip()
@@ -570,11 +591,15 @@ def main(argv: list[str] | None = None) -> int:
                 params = message.get("params") or {}
                 name = params.get("name")
                 args = params.get("arguments") or {}
-                requested = 0.0
+                if name == "codex_app_suggest_reply":
+                    suggest_pool.submit(_dispatch_request, client, message, received_at=received_at, can_wait=False)
+                    continue
                 if name in {"codex_ask", "codex_run_task"}:
                     requested = args.get("sync_wait_sec", DEFAULT_SYNC_WAIT_SEC)
-                elif name == "codex_task_status":
-                    requested = args.get("wait_sec", 0.0)
+                elif name == "codex_task_status" and args.get("action") == "wait":
+                    requested = args.get("wait_sec", 60.0)
+                else:
+                    requested = 0.0
                 can_block = type(requested) in (int, float) and 0 < requested <= MAX_SAFE_WAIT_SEC
                 if can_block and wait_slots.acquire(blocking=False):
                     try:

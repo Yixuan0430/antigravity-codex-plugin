@@ -1,151 +1,1465 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Codex 状态</title>
+<title>Codex</title>
 <style>
   :root {
-    --bg: var(--color-background-primary, #13151a);
-    --card: var(--color-background-secondary, #1b1e26);
-    --card2: var(--color-background-tertiary, #242834);
-    --fg: var(--color-text-primary, #eef1f7);
-    --muted: var(--color-text-secondary, #9aa4b5);
-    --border: var(--color-border-primary, rgba(255,255,255,0.1));
-    --g-blue: #4285f4;
-    --g-red: #ea4335;
-    --g-yellow: #fbbc05;
-    --g-green: #34a853;
-    --font: var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+    /* Motion design tokens */
+    --dur-fast: 100ms;
+    --dur-basic: 150ms;
+    --dur-moderate: 200ms;
+    --dur-stepper-switch: 320ms;
+
+    --ease-basic: ease;
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ease-enter-snappy: cubic-bezier(0.23, 1, 0.32, 1);
+    --cubic-enter: cubic-bezier(0.19, 1, 0.22, 1);
+    --cubic-exit: cubic-bezier(0.8, 0, 0.4, 1);
+
+    /* Semantic surface & text tokens (aligned with host dark theme) */
+    --bg-canvas: var(--color-background-primary, #070708);
+    --bg-sidebar: color-mix(in srgb, #ffffff 4%, var(--color-background-primary, #070708));
+    --bg-hover: color-mix(in srgb, var(--color-text-primary, #ffffff) 5.5%, transparent);
+    --bg-active: color-mix(in srgb, var(--color-text-primary, #ffffff) 9.5%, transparent);
+    --bg-bubble: color-mix(in srgb, #ffffff 7.5%, var(--color-background-primary, #070708));
+    --bg-composer: color-mix(in srgb, #ffffff 6%, var(--color-background-primary, #070708));
+    --bg-composer-frame: color-mix(in srgb, #ffffff 2.4%, var(--color-background-primary, #070708));
+    --bg-rail: color-mix(in srgb, #ffffff 4.2%, var(--color-background-primary, #070708));
+    --rail-border: rgba(255, 255, 255, 0.08);
+    --bg-popover: color-mix(in srgb, #ffffff 8.5%, var(--color-background-primary, #070708));
+    --bg-popover-hover: color-mix(in srgb, var(--color-text-primary, #ffffff) 8.5%, transparent);
+    --bg-code: color-mix(in srgb, #ffffff 3.5%, var(--color-background-primary, #070708));
+    --bg-code-head: color-mix(in srgb, #ffffff 6%, var(--color-background-primary, #070708));
+    --bg-inline-code: color-mix(in srgb, #ffffff 6.5%, var(--color-background-primary, #070708));
+    --code-inline-fg: color-mix(in srgb, var(--color-text-info, #749cc4) 52%, var(--color-text-primary, #ececf0));
+    --bg-skeleton: color-mix(in srgb, #ffffff 6%, var(--color-background-primary, #070708));
+
+    --border-subtle: color-mix(in srgb, var(--color-border-secondary, rgba(255, 255, 255, 0.07)) 80%, transparent);
+    --border-light: var(--color-border-secondary, rgba(255, 255, 255, 0.08));
+    --border: var(--color-border-primary, rgba(255, 255, 255, 0.10));
+    --border-medium: color-mix(in srgb, var(--color-border-primary, rgba(255, 255, 255, 0.14)) 82%, var(--color-text-primary, #ffffff) 14%);
+
+    --fg: var(--color-text-primary, #ececf0);
+    --fg-strong: var(--color-text-primary, #f8f8fa);
+    --fg-nav: color-mix(in srgb, var(--color-text-primary, #ececf0) 86%, var(--color-text-secondary, #a8a6b3));
+    --fg-secondary: var(--color-text-secondary, #a8a6b3);
+    --fg-muted: var(--color-text-tertiary, #82808e);
+    --fg-subtle: color-mix(in srgb, var(--color-text-tertiary, #82808e) 78%, var(--color-background-primary, #070708));
+
+    --link: var(--color-text-info, #749cc4);
+    --link-hover: color-mix(in srgb, var(--color-text-info, #749cc4) 74%, var(--color-text-primary, #ffffff));
+    --effort-accent: #99ceff;
+    --effort-ultra: #ad7bf9;
+    --fast-active: #339cff;
+    --speed-blue: #0285ff;
+    --warn-orange: #fb6a22;
+    --ok: var(--color-text-success, #6fd3bd);
+    --warn: var(--color-text-warning, #e8bc72);
+    --err: var(--color-text-danger, #ef9298);
+
+    --send-bg: var(--color-background-inverse, #f4f4f6);
+    --send-fg: var(--color-text-inverse, #0a0a0c);
+    --send-dim-bg: color-mix(in srgb, var(--color-text-primary, #ffffff) 12%, transparent);
+    --send-dim-fg: var(--color-text-tertiary, #82808e);
+    --slider-track: rgba(220, 220, 220, 0.10);
+    --slider-track-border: rgba(255, 255, 255, 0.12);
+    --slider-dot: rgba(255, 255, 255, 0.26);
+    --pill-on-bg: color-mix(in srgb, var(--color-text-primary, #ffffff) 10%, transparent);
+    --scrollbar-thumb: color-mix(in srgb, var(--color-text-primary, #ffffff) 16%, transparent);
+    --popover-border: rgba(255, 255, 255, 0.10);
+    --shadow-popover: 0 10px 30px rgba(0, 0, 0, 0.54), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+    --composer-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 0 0 1px rgb(255 255 255 / 0.075),
+      0 0 0 5px var(--bg-composer-frame),
+      0 0 0 6px rgb(255 255 255 / 0.065),
+      0 18px 40px -12px rgb(0 0 0 / 0.36),
+      0 2px 8px -2px rgb(0 0 0 / 0.25);
+    --composer-shadow-focus:
+      inset 0 1px 0 rgb(255 255 255 / 0.11),
+      0 0 0 1px rgb(255 255 255 / 0.11),
+      0 0 0 5px var(--bg-composer-frame),
+      0 0 0 6px rgb(255 255 255 / 0.085),
+      0 18px 40px -12px rgb(0 0 0 / 0.42),
+      0 4px 12px -2px rgb(0 0 0 / 0.30);
+
+    /* Typography scale (SEP-1865 host vars preferred; overridable via defaults.font_scale) */
+    --font: var(--font-sans, "Google Sans Flex", "Google Sans", system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", Roboto, sans-serif);
+    --mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+
+    --agy-font-scale: 1;
+    --text-xs: var(--font-text-xs-size, calc(11px * var(--agy-font-scale)));
+    --text-sm: var(--font-text-sm-size, calc(12px * var(--agy-font-scale)));
+    --text-base: var(--font-text-md-size, calc(14px * var(--agy-font-scale)));
+    --text-lg: var(--font-heading-md-size, calc(16px * var(--agy-font-scale)));
+    --text-xl: var(--font-heading-lg-size, calc(18px * var(--agy-font-scale)));
+    --text-2xl: var(--font-heading-xl-size, calc(20px * var(--agy-font-scale)));
+
+    --lh-prose: var(--font-text-md-line-height, 1.625);
+    --lh-bubble: 1.55;
+    --lh-input: 1.55;
+    --lh-heading: var(--font-heading-md-line-height, 1.4);
   }
+
+  [data-theme="light"] {
+    --bg-canvas: var(--color-background-primary, #ffffff);
+    --bg-sidebar: color-mix(in srgb, #0a0a0c 2%, var(--color-background-primary, #ffffff));
+    --bg-hover: color-mix(in srgb, var(--color-text-primary, #0a0a0c) 4.5%, transparent);
+    --bg-active: color-mix(in srgb, var(--color-text-primary, #0a0a0c) 7.5%, transparent);
+    --bg-bubble: var(--color-background-tertiary, rgb(10 10 12 / 0.06));
+    --bg-composer: color-mix(in srgb, var(--color-background-primary, #ffffff) 30%, #ffffff);
+    --bg-composer-frame: color-mix(in srgb, #0a0a0c 2.4%, var(--color-background-primary, #ffffff));
+    --bg-rail: #f4f4f4;
+    --rail-border: rgba(10, 10, 12, 0.08);
+    --bg-popover: color-mix(in srgb, var(--color-background-primary, #ffffff) 20%, #ffffff);
+    --bg-popover-hover: color-mix(in srgb, var(--color-text-primary, #0a0a0c) 5.5%, transparent);
+    --bg-code: color-mix(in srgb, #0a0a0c 2.5%, var(--color-background-primary, #ffffff));
+    --bg-code-head: color-mix(in srgb, #0a0a0c 4.5%, var(--color-background-primary, #ffffff));
+    --bg-inline-code: color-mix(in srgb, var(--color-text-primary, #0a0a0c) 6%, transparent);
+    --code-inline-fg: var(--color-text-info, #224a6b);
+    --bg-skeleton: color-mix(in srgb, #0a0a0c 4%, var(--color-background-primary, #ffffff));
+
+    --border-subtle: color-mix(in srgb, var(--color-border-secondary, rgba(10, 10, 12, 0.06)) 80%, transparent);
+    --border-light: var(--color-border-secondary, rgba(10, 10, 12, 0.07));
+    --border: var(--color-border-primary, rgba(10, 10, 12, 0.09));
+    --border-medium: color-mix(in srgb, var(--color-border-primary, rgba(10, 10, 12, 0.13)) 82%, var(--color-text-primary, #0a0a0c) 14%);
+
+    --fg: var(--color-text-primary, #0a0a0c);
+    --fg-strong: var(--color-text-primary, #0a0a0c);
+    --fg-nav: color-mix(in srgb, var(--color-text-primary, #0a0a0c) 88%, var(--color-text-secondary, #3f3f46));
+    --fg-secondary: var(--color-text-secondary, #3f3f46);
+    --fg-muted: var(--color-text-tertiary, #71717a);
+    --fg-subtle: color-mix(in srgb, var(--color-text-tertiary, #71717a) 80%, var(--color-background-primary, #ffffff));
+
+    --link: var(--color-text-info, #2f5d82);
+    --link-hover: color-mix(in srgb, var(--color-text-info, #2f5d82) 82%, var(--color-text-primary, #0a0a0c));
+    --effort-accent: #004f99;
+    --effort-ultra: #924ff7;
+    --fast-active: #0169cc;
+    --speed-blue: #0285ff;
+    --warn-orange: #923b0f;
+    --ok: var(--color-text-success, #25614b);
+    --warn: var(--color-text-warning, #8a4f0c);
+    --err: var(--color-text-danger, #b8423b);
+
+    --send-bg: var(--color-background-inverse, #171a1f);
+    --send-fg: var(--color-text-inverse, #ffffff);
+    --send-dim-bg: color-mix(in srgb, var(--color-text-primary, #0a0a0c) 10%, transparent);
+    --send-dim-fg: var(--color-text-tertiary, #71717a);
+    --slider-track: rgba(40, 40, 40, 0.10);
+    --slider-track-border: rgba(13, 13, 13, 0.10);
+    --slider-dot: rgba(26, 28, 31, 0.28);
+    --pill-on-bg: color-mix(in srgb, var(--color-text-primary, #0a0a0c) 8%, transparent);
+    --scrollbar-thumb: color-mix(in srgb, var(--color-text-primary, #0a0a0c) 16%, transparent);
+    --popover-border: rgba(13, 13, 13, 0.09);
+    --shadow-popover: 0 8px 24px -4px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.05);
+    --composer-shadow:
+      inset 0 1px 0 #ffffff,
+      0 0 0 1px rgb(10 10 12 / 0.06),
+      0 0 0 5px var(--bg-composer-frame),
+      0 0 0 6px rgb(10 10 12 / 0.065),
+      0 12px 28px -10px rgb(10 10 12 / 0.04),
+      0 2px 6px -1px rgb(10 10 12 / 0.02);
+    --composer-shadow-focus:
+      inset 0 1px 0 #ffffff,
+      0 0 0 1px rgb(10 10 12 / 0.095),
+      0 0 0 5px var(--bg-composer-frame),
+      0 0 0 6px rgb(10 10 12 / 0.08),
+      0 14px 32px -10px rgb(10 10 12 / 0.06),
+      0 4px 10px -2px rgb(10 10 12 / 0.03);
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
   body {
-    background: var(--bg); color: var(--fg); font-family: var(--font);
-    font-size: 13px; line-height: 1.45; padding: 10px;
+    background: var(--bg-canvas);
+    color: var(--fg);
+    font-family: var(--font);
+    font-size: var(--text-base);
+    line-height: var(--lh-prose);
+    -webkit-font-smoothing: antialiased;
   }
-  .card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 14px; padding: 13px 14px; display: grid; gap: 11px;
-  }
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .title { font-size: 13px; font-weight: 650; }
-  .muted { color: var(--muted); font-size: 11.5px; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
-    background: var(--card2); color: var(--fg);
-  }
-  .pill.run { color: var(--g-blue); }
-  .pill.ok { color: var(--g-green); }
-  .pill.err { color: var(--g-red); }
-  .hero { display: flex; align-items: center; gap: 12px; }
-  /* Google-style floating mascot orb */
-  .orb-wrap {
-    position: relative; width: 52px; height: 52px; flex: none;
-    display: grid; place-items: center;
-  }
-  .orb-ring {
-    position: absolute; inset: 0; border-radius: 50%; padding: 3px;
-    background: conic-gradient(var(--g-blue), var(--g-red), var(--g-yellow), var(--g-green), var(--g-blue));
-    opacity: 0.7; transition: opacity 0.25s;
-  }
-  .orb-wrap.running { animation: floatBob 2.2s ease-in-out infinite; }
-  .orb-wrap.running .orb-ring { opacity: 1; animation: spinRing 2.4s linear infinite; }
-  .orb-wrap.ok .orb-ring { background: var(--g-green); opacity: 0.9; }
-  .orb-wrap.err .orb-ring { background: var(--g-red); opacity: 0.9; }
-  .orb-inner {
-    position: relative; width: 46px; height: 46px; border-radius: 50%;
-    overflow: hidden; background: var(--card); border: 2px solid var(--card);
-    display: grid; place-items: center; z-index: 1;
-  }
-  .orb-inner img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .orb-dot {
-    position: absolute; right: 1px; bottom: 1px; width: 12px; height: 12px;
-    border-radius: 50%; border: 2px solid var(--card); z-index: 2;
-    background: var(--muted);
-  }
-  .orb-wrap.running .orb-dot { background: var(--g-blue); }
-  .orb-wrap.ok .orb-dot { background: var(--g-green); }
-  .orb-wrap.err .orb-dot { background: var(--g-red); }
-  @keyframes spinRing { to { transform: rotate(360deg); } }
-  @keyframes floatBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  button { font-family: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+  input, textarea { font-family: inherit; color: var(--fg); }
+  [hidden] { display: none !important; }
 
-  .progress-track { height: 5px; border-radius: 999px; background: var(--card2); overflow: hidden; }
-  .progress-bar {
-    height: 100%; border-radius: 999px; width: 100%;
-    background: linear-gradient(90deg, var(--g-blue), var(--g-green));
-    transition: width 0.3s;
-  }
-  .progress-bar.indet {
-    width: 45%;
-    animation: slideBar 1.4s ease-in-out infinite;
-  }
-  .progress-bar.err { background: var(--g-red); }
-  @keyframes slideBar { 0% { transform: translateX(-100%); } 100% { transform: translateX(240%); } }
+  .wrap { display: flex; flex-direction: column; height: 100%; position: relative; overflow: hidden; overflow-x: clip; }
 
-  .steps { display: grid; gap: 4px; }
-  .step {
-    display: flex; align-items: center; gap: 7px; padding: 5px 8px;
-    border-radius: 8px; background: var(--card2); font-size: 11.5px; overflow: hidden;
+  /* Smooth Grid Collapse Primitive */
+  .collapse-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows var(--dur-moderate) var(--ease-enter-snappy),
+                opacity 160ms ease;
   }
-  .step-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--g-blue); flex: none; }
-  .step-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .collapse-body[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+  .collapse-inner { overflow: hidden; min-height: 0; }
 
-  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  /* Auto-Hiding Scrollbar */
+  .auto-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+  .auto-scroll::-webkit-scrollbar-track { background: transparent; }
+  .auto-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 99px; transition: background-color 180ms ease; }
+  .auto-scroll:hover::-webkit-scrollbar-thumb,
+  .auto-scroll.scrolling::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); }
+
+  /* Header (No hard border — uses soft edge-fade below) */
+  .head {
+    height: 46px;
+    padding: 0 10px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    position: relative;
+    z-index: 12;
+  }
+  .title-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    padding: 4px 7px;
+    border-radius: 7px;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--fg-strong);
+    transition: background-color 120ms ease, transform var(--dur-fast) var(--ease-enter-snappy);
+  }
+  .title-btn:hover { background: var(--bg-hover); }
+  .title-btn:active { transform: scale(0.97); }
+  .title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 215px; }
+  .head-right { display: flex; align-items: center; gap: 2px; flex: none; }
+  .icon-btn {
+    width: 27px;
+    height: 27px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    color: var(--fg-muted);
+    transition: background-color 120ms ease, color 120ms ease, transform var(--dur-fast) var(--ease-enter-snappy);
+  }
+  .icon-btn:hover:not(:disabled) { background: var(--bg-hover); color: var(--fg-strong); }
+  .icon-btn.active { background: var(--bg-active); color: var(--fg-strong); }
+  .icon-btn:active:not(:disabled) { transform: scale(0.93); }
+
+  .view-pane {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    overflow-x: clip;
+  }
+  .view-pane[data-active="false"] { display: none; }
+
+  .feed-edge-fade {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 20px;
+    pointer-events: none;
+    z-index: 5;
+    background: linear-gradient(to bottom, var(--bg-canvas) 0%, transparent 100%);
+  }
+
+  .feed {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .msg-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .load-more-wrap { display: flex; justify-content: center; }
+  .load-more-btn {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--bg-bubble);
+    border: 0.5px solid var(--border);
+    font-size: var(--text-xs);
+    color: var(--fg-secondary);
+    transition: background-color 120ms ease, color 120ms ease, transform var(--dur-fast) var(--ease-enter-snappy);
+  }
+  .load-more-btn:hover:not(:disabled) { background: var(--bg-active); color: var(--fg-strong); }
+  .load-more-btn:active:not(:disabled) { transform: scale(0.97); }
+
+  .view-pane[data-new-chat="true"] .feed-edge-fade { opacity: 0; }
+  .view-pane[data-new-chat="true"] .feed {
+    flex: 0 1 40%;
+    min-height: 118px;
+    justify-content: flex-end;
+    padding: 12px 16px 18px;
+    overflow: visible;
+    gap: 0;
+  }
+  .view-pane[data-new-chat="true"] .composer-dock {
+    flex: 1 1 60%;
+    padding: 0 14px 16px;
+    background: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  .empty {
+    margin: 0 auto;
+    width: 100%;
+    text-align: center;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    opacity: 1;
+    transition: opacity 180ms var(--ease-enter-snappy);
+  }
+  .empty.exiting {
+    position: absolute;
+    top: 20%;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .codex-hero-stack {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .codex-hero-icon {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    color: var(--fg-strong);
+    opacity: 0.30;
+    transition: opacity 150ms ease;
+    will-change: transform;
+    user-select: none;
+  }
+  .codex-hero-icon:hover { opacity: 0.40; }
+  .codex-hero-cloud-svg { width: 44px; height: 44px; display: block; }
+  .codex-hero-heading {
+    font-size: 21px;
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--fg-strong);
+    text-align: center;
+    white-space: pre-wrap;
+    user-select: none;
+    max-width: 100%;
+  }
+  .codex-hero-project-btn {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: baseline;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    overflow-wrap: break-word;
+    white-space: normal;
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--fg-muted);
+    text-underline-offset: 4px;
+    transition: color 120ms ease, text-decoration-color 120ms ease;
+  }
+  .codex-hero-project-btn:hover { color: var(--fg-secondary); }
+  .loading-thread-msg {
+    margin: auto;
+    padding: 24px 12px;
+    text-align: center;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  .turn-user { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  .user-meta { font-size: var(--text-xs); color: var(--fg-muted); display: inline-flex; align-items: center; gap: 4px; }
+  .user-bubble {
+    background: var(--bg-bubble);
+    color: var(--fg-strong);
+    border-radius: 16px;
+    padding: 11px 14px;
+    max-width: 90%;
+    font-size: var(--text-base);
+    line-height: var(--lh-bubble);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+  .user-text { white-space: pre-wrap; }
+  .user-text.clamped {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .show-more-btn {
+    margin-top: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: var(--text-sm);
+    color: var(--fg-secondary);
+    transition: color 120ms ease;
+  }
+  .show-more-btn:hover { color: var(--fg-strong); }
+  .show-more-btn svg { transition: transform var(--dur-basic) var(--ease-enter-snappy); }
+  .show-more-btn.expanded svg { transform: rotate(180deg); }
+
+  .user-hover-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 22px;
+    opacity: 0;
+    transition: opacity 140ms ease;
+  }
+  .turn-user:hover .user-hover-actions,
+  .user-hover-actions:focus-within,
+  .user-hover-actions:has([data-copied="true"]) { opacity: 1; }
+
+  .turn-assistant { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .worked-wrap { width: 100%; }
+  .worked-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: var(--text-sm);
+    color: var(--fg-muted);
+    transition: color 120ms ease;
+  }
+  .worked-btn:hover { color: var(--fg-secondary); }
+  .worked-btn svg { width: 12px; height: 12px; transition: transform var(--dur-basic) var(--ease-enter-snappy); }
+  .worked-wrap[data-open="true"] .worked-btn svg { transform: rotate(90deg); }
+  .working-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--fg-muted); animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+  .trace-box {
+    width: 100%;
+    border-left: 2px solid var(--border-medium);
+    padding: 5px 0 5px 10px;
+    margin: 4px 0 4px;
+    font-size: var(--text-sm);
+    color: var(--fg-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .trace-reasoning { white-space: pre-wrap; color: var(--fg-secondary); line-height: 1.5; }
+  .trace-step { display: flex; gap: 5px; line-height: 1.45; }
+  .trace-step-kind { font-family: var(--mono); font-size: 11.5px; color: var(--fg-subtle); flex: none; }
+
+  /* Rich GFM Markdown */
+  .prose {
+    width: 100%;
+    font-size: var(--text-base);
+    line-height: var(--lh-prose);
+    color: var(--fg);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+  .prose p { margin: 0 0 11px; }
+  .prose p:last-child { margin-bottom: 0; }
+  .prose h1 { font-size: var(--text-2xl); font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; margin: 18px 0 7px; color: var(--fg-strong); }
+  .prose h2 { font-size: var(--text-xl); font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; margin: 16px 0 7px; color: var(--fg-strong); }
+  .prose h3 { font-size: var(--text-lg); font-weight: 600; line-height: var(--lh-heading); letter-spacing: -0.005em; margin: 14px 0 6px; color: var(--fg-strong); }
+  .prose h4 { font-size: var(--text-base); font-weight: 600; line-height: 1.45; margin: 12px 0 4px; color: var(--fg-strong); }
+  .prose h1:first-child, .prose h2:first-child, .prose h3:first-child, .prose h4:first-child { margin-top: 0; }
+  .prose ul, .prose ol { padding-inline-start: 21px; margin: 7px 0 11px; }
+  .prose li { margin: 4px 0; }
+  .prose li::marker { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .prose strong { font-weight: 600; color: var(--fg-strong); }
+  .prose hr.md-hr { border: none; border-top: 1px solid var(--border-light); margin: 14px 0; }
+  .prose blockquote.md-quote {
+    position: relative;
+    padding: 6px 0 6px 16px;
+    margin: 10px 0;
+    color: var(--fg-secondary);
+  }
+  .prose blockquote.md-quote::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 3.5px;
+    border-radius: 2px;
+    background: var(--border-medium);
+  }
+  .prose code.inline-code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: var(--bg-inline-code);
+    border: 0.5px solid var(--border-subtle);
+    color: var(--code-inline-fg);
+  }
+
+  .code-wrap {
+    margin: 10px 0;
+    border-radius: 10px;
+    background: var(--bg-code);
+    border: 0.5px solid var(--border-light);
+    overflow: hidden;
+  }
+  .code-head {
+    height: 31px;
+    padding: 0 10px;
+    background: var(--bg-code-head);
+    border-bottom: 0.5px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--text-xs);
+    color: var(--fg-muted);
+    font-family: var(--mono);
+  }
+  .copy-code-btn {
+    font-family: var(--font);
+    font-size: var(--text-xs);
+    color: var(--fg-muted);
+    padding: 2px 7px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background-color 120ms ease, color 120ms ease, transform var(--dur-fast) var(--ease-enter-snappy);
+  }
+  .copy-code-btn:hover { background: var(--bg-hover); color: var(--fg-strong); }
+  .copy-code-btn:active { transform: scale(0.95); }
+  .copy-code-btn[data-copied="true"] { color: var(--ok); }
+  .code-wrap pre {
+    padding: 10px 12px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--fg);
+  }
+  .code-wrap pre code { background: none; padding: 0; }
+
+  /* In-place Copy -> Checkmark Morph (2000ms) */
+  .copy-ico-stack {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    display: inline-block;
+    flex: none;
+  }
+  .copy-ico-stack.sm { width: 12px; height: 12px; }
+  .copy-ico-stack svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .copy-ico-stack .ico-copy { opacity: 1; transform: scale(1); transition: opacity 140ms ease, transform 140ms var(--ease-enter-snappy); }
+  .copy-ico-stack .ico-check { opacity: 0; transform: scale(0.6); color: var(--ok); transition: opacity 160ms ease, transform 160ms var(--ease-enter-snappy); }
+  [data-copied="true"] .copy-ico-stack .ico-copy { opacity: 0; transform: scale(0.6); }
+  [data-copied="true"] .copy-ico-stack .ico-check { opacity: 1; transform: scale(1); }
+
+  .md-table-container { width: 100%; margin: 12px 0; overflow-x: auto; }
+  .md-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14.5px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .md-table thead th {
+    text-align: left;
+    vertical-align: top;
+    color: var(--fg-strong);
+    font-weight: 600;
+    padding: 7px 16px 7px 0;
+    border-bottom: 1px solid var(--border-medium);
+    white-space: nowrap;
+  }
+  .md-table tbody td { vertical-align: top; color: var(--fg); padding: 8px 16px 8px 0; overflow-wrap: anywhere; }
+  .md-table tbody tr:not(:last-child) td { border-bottom: 1px solid var(--border-light); }
+  .md-table th:last-child, .md-table td:last-child { padding-right: 0; }
+
+  .md-link { color: var(--link); text-decoration: none; cursor: pointer; }
+  .md-link:hover { color: var(--link-hover); text-decoration: underline; text-underline-offset: 2px; }
+  .md-link.local-link { display: inline-flex; align-items: center; gap: 3px; }
+  .link-code-ico { width: 12px; height: 12px; flex: none; color: var(--link); transform: translateY(1px); }
+
+  /* Images, Gallery & Persistent Lightbox */
+  .md-gallery { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin: 10px 0; }
+  .user-bubble .md-gallery { margin: 0 0 6px; }
+  .md-img-slot { display: inline-flex; max-width: 100%; }
+  .md-img {
+    display: block;
+    max-width: 100%;
+    max-height: 260px;
+    width: auto;
+    height: auto;
+    border-radius: 10px;
+    border: 0.5px solid var(--border-light);
+    object-fit: contain;
+    cursor: zoom-in;
+    background: var(--bg-skeleton);
+    transition: filter 120ms ease;
+  }
+  .md-img:hover { filter: brightness(1.04); }
+  .user-bubble .md-img { max-width: 190px; max-height: 150px; border-radius: 8px; }
+  .md-img-skeleton {
+    width: 190px;
+    height: 120px;
+    max-width: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--bg-skeleton) 25%, var(--bg-bubble) 50%, var(--bg-skeleton) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+    display: flex;
+    align-items: flex-end;
+    padding: 7px 9px;
+    font-size: 11px;
+    color: var(--fg-subtle);
+  }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  .md-img-err {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    background: var(--bg-bubble);
+    border: 0.5px solid var(--border);
+    font-size: 11.5px;
+    color: var(--fg-muted);
+    max-width: 100%;
+  }
+  .md-img-err span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+
+  .lightbox-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.88);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 28px 50px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms var(--ease-out);
+  }
+  .lightbox-overlay[data-state="closed"] { display: none; }
+  .lightbox-overlay[data-state="opening"] { display: flex; opacity: 0; }
+  .lightbox-overlay[data-state="open"] { display: flex; opacity: 1; pointer-events: auto; }
+  .lightbox-overlay[data-state="closing"] {
+    display: flex; opacity: 0; pointer-events: none;
+    transition: opacity 120ms var(--cubic-exit);
+  }
+  .lightbox-img {
+    max-width: 92vw;
+    max-height: 82vh;
+    border-radius: 10px;
+    object-fit: contain;
+    opacity: 0;
+    transform: scale(0.96);
+    transition: opacity var(--dur-moderate) var(--cubic-enter), transform var(--dur-moderate) var(--cubic-enter);
+  }
+  .lightbox-overlay[data-state="open"] .lightbox-img { opacity: 1; transform: scale(1); }
+  .lightbox-overlay[data-state="closing"] .lightbox-img {
+    opacity: 0; transform: scale(0.97);
+    transition: opacity 120ms var(--cubic-exit), transform 120ms var(--cubic-exit);
+  }
+  .lightbox-img.switching { opacity: 0.25; transform: scale(0.99); transition: opacity 85ms ease, transform 85ms ease; }
+
+  .lightbox-close {
+    position: fixed; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 18px; display: grid; place-items: center;
+    transition: background-color 120ms ease, transform var(--dur-fast) var(--ease-enter-snappy);
+  }
+  .lightbox-close:hover { background: rgba(255, 255, 255, 0.24); }
+  .lightbox-close:active { transform: scale(0.92); }
+  .lightbox-nav {
+    position: fixed; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 18px; display: grid; place-items: center;
+    transition: background-color 120ms ease, transform var(--dur-fast) var(--ease-enter-snappy);
+  }
+  .lightbox-nav:hover { background: rgba(255, 255, 255, 0.24); }
+  .lightbox-nav:active { transform: translateY(-50%) scale(0.92); }
+  .lightbox-nav.prev { left: 10px; }
+  .lightbox-nav.next { right: 10px; }
+  .lightbox-bar {
+    position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); max-width: 90vw;
+    padding: 5px 12px; border-radius: 999px; background: rgba(30, 30, 30, 0.9);
+    border: 0.5px solid rgba(255, 255, 255, 0.14); color: #ededed; font-size: 11.5px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
   .chip {
-    font-family: ui-monospace, Consolas, monospace; font-size: 11px;
-    padding: 3px 7px; border-radius: 6px; background: var(--card2); color: var(--fg);
-    border: 1px solid var(--border); cursor: pointer;
+    font-family: var(--mono); font-size: var(--text-xs); padding: 2px 7px; border-radius: 6px;
+    background: var(--bg-bubble); border: 0.5px solid var(--border-subtle); color: var(--fg-nav); cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
   }
-  .chip:hover { border-color: var(--g-blue); }
+  .chip:hover { background: var(--bg-active); color: var(--fg-strong); }
 
-  .idle-box {
-    display: flex; align-items: center; gap: 10px; padding: 8px 10px;
-    border-radius: 10px; background: var(--card2);
+  .action-row { display: flex; align-items: center; gap: 4px; margin-top: 2px; flex-wrap: wrap; }
+  .ghost-icon {
+    width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; color: var(--fg-muted);
+    transition: background-color 120ms ease, color 120ms ease, transform var(--dur-fast) var(--ease-enter-snappy);
   }
-  .idle-box img { width: 46px; height: 54px; object-fit: contain; border-radius: 8px; flex: none; }
+  .ghost-icon:hover { background: var(--bg-hover); color: var(--fg-strong); }
+  .ghost-icon:active { transform: scale(0.93); }
+  .ghost-btn {
+    height: 26px; padding: 0 7px; border-radius: 6px; font-size: var(--text-xs); color: var(--fg-muted);
+    display: inline-flex; align-items: center; gap: 4px;
+    transition: background-color 120ms ease, color 120ms ease, transform var(--dur-fast) var(--ease-enter-snappy);
+  }
+  .ghost-btn:hover { background: var(--bg-hover); color: var(--fg-strong); }
+  .ghost-btn:active { transform: scale(0.96); }
+  .err-inline { padding: 8px 10px; border-radius: 10px; background: rgba(214, 104, 104, 0.12); color: var(--err); font-size: var(--text-sm); width: 100%; }
 
-  .quota-strip {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-    padding-top: 9px; border-top: 1px solid var(--border);
+  /* ==================== Composer + Compact Utility Rail ==================== */
+  .composer-dock {
+    flex: none;
+    padding: 10px 14px 16px;
+    position: relative;
+    background: linear-gradient(to top, var(--bg-canvas) 76%, transparent);
+    z-index: 10;
   }
-  .q-mini { background: var(--card2); border-radius: 8px; padding: 6px 8px; }
-  .q-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,0.1); margin-top: 4px; overflow: hidden; }
-  .q-fill { height: 100%; border-radius: 999px; background: var(--g-green); }
-  .q-fill.warn { background: var(--g-yellow); }
-  .q-fill.err { background: var(--g-red); }
+  .composer-rail-wrap {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-bottom: 0;
+    pointer-events: none;
+    transition: grid-template-rows 150ms var(--ease-enter-snappy),
+                opacity 150ms var(--ease-enter-snappy),
+                margin-bottom 150ms var(--ease-enter-snappy);
+  }
+  .composer-rail-wrap[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-bottom: -16px;
+    pointer-events: auto;
+  }
+  .composer-rail-collapse-inner { overflow: hidden; min-height: 0; }
+  .composer-rail {
+    position: relative;
+    margin-inline: 11px;
+    border-radius: 14px 14px 0 0;
+    padding-bottom: 22px;
+    background: var(--bg-rail);
+  }
+  .composer-rail::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid var(--rail-border);
+    border-bottom: 0;
+    pointer-events: none;
+    clip-path: inset(0 0 16px 0);
+  }
+  .composer-rail-row {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 5px 5px;
+    min-width: 0;
+  }
+  .rail-btn {
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 450;
+    color: var(--fg);
+    background: transparent;
+    min-width: 0;
+    max-width: 52%;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .rail-btn:hover, .rail-btn.pill-on { background: var(--bg-active); color: var(--fg-strong); }
+  .rail-btn svg { width: 14px; height: 14px; flex: none; color: var(--fg-secondary); }
+  .rail-btn:hover svg, .rail-btn.pill-on svg { color: var(--fg-strong); }
+  .rail-btn-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rail-btn.muted-label .rail-btn-label { color: var(--fg-muted); }
 
-  .errbox {
-    padding: 8px 10px; border-radius: 8px; font-size: 11.5px;
-    background: rgba(234,67,53,0.12); color: var(--g-red); word-break: break-word;
+  .combo-pop {
+    padding: 6px;
+    transform-origin: bottom left;
+    transform: scale(0.98);
+    width: min(264px, calc(100vw - 24px));
   }
-  button {
-    background: var(--card2); color: var(--fg); border: 1px solid var(--border);
-    border-radius: 7px; padding: 3px 8px; font-size: 11px; cursor: pointer;
+  .combo-search { display: flex; align-items: center; gap: 8px; padding: 5px 9px 7px; }
+  .combo-search svg { width: 15px; height: 15px; flex: none; color: var(--fg-muted); }
+  .combo-search input { width: 100%; min-width: 0; background: transparent; border: none; outline: none; font-size: var(--text-sm); color: var(--fg-strong); }
+  .combo-search input::placeholder { color: var(--fg-muted); }
+  .combo-sep { height: 1px; background: var(--border-light); margin: 2px 6px 6px; }
+  .combo-list { display: flex; flex-direction: column; gap: 2px; max-height: 200px; overflow-y: auto; }
+  .combo-item {
+    width: 100%; height: 32px; padding: 0 9px; border-radius: 9px; display: flex; align-items: center;
+    justify-content: space-between; gap: 8px; font-size: var(--text-sm); color: var(--fg-strong); text-align: left;
+    transition: background-color 120ms ease, color 120ms ease;
   }
-  button:hover { opacity: 0.85; }
+  .combo-item:hover { background: var(--bg-popover-hover); }
+  .combo-item.active { background: var(--bg-active); }
+  .combo-item.secondary { color: var(--fg-secondary); }
+  .combo-item.secondary:hover { color: var(--fg-strong); }
+  .combo-item-l { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; }
+  .combo-item-l svg { width: 15px; height: 15px; flex: none; color: var(--fg-secondary); }
+  .combo-item-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .combo-item-sub { color: var(--fg-muted); margin-left: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .combo-item-r { display: grid; place-items: center; flex: none; color: var(--fg-strong); }
+  .combo-item-r.muted { color: var(--fg-muted); }
+  .combo-empty { padding: 8px; font-size: var(--text-xs); color: var(--fg-muted); text-align: center; }
+  .combo-note { padding: 6px 9px 4px; font-size: var(--text-xs); line-height: 1.4; color: var(--fg-muted); user-select: none; }
+
+  .cwd-bar {
+    margin-bottom: 10px; padding: 5px 10px; border-radius: 10px; background: var(--bg-sidebar);
+    border: 0.5px solid var(--border); display: flex; align-items: center; gap: 6px;
+  }
+  .cwd-bar input { flex: 1; background: none; border: none; outline: none; font-family: var(--mono); font-size: var(--text-xs); }
+
+  .composer-box {
+    position: relative;
+    z-index: 2;
+    background: var(--bg-composer);
+    border: none;
+    border-radius: 18px;
+    padding: 12px 10px 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    box-shadow: var(--composer-shadow);
+    transition: box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease;
+  }
+  .composer-box:focus-within { box-shadow: var(--composer-shadow-focus); }
+
+  /* Pixel-aligned Ghost-Text Overlay + Textarea (16px / 1.55 / min 26px / max 140px) */
+  .composer-input-wrap { position: relative; width: 100%; }
+  .ghost-layer {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    margin: 0;
+    font-family: var(--font);
+    font-size: var(--text-base);
+    line-height: var(--lh-input);
+    color: var(--fg-muted);
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0;
+    overflow: hidden;
+    max-height: 140px;
+    transition: opacity 180ms var(--cubic-enter);
+    z-index: 2;
+  }
+  .ghost-layer.visible { opacity: 1; }
+  .ghost-layer.instant-hide { transition: none !important; opacity: 0 !important; }
+  .ghost-text { opacity: 0.56; pointer-events: none; }
+  .ghost-tab-kbd {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 0.5px solid rgba(255, 255, 255, 0.10);
+    color: var(--fg-muted);
+    opacity: 0.78;
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    vertical-align: 1px;
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: none;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease, opacity 120ms ease, transform var(--dur-fast) var(--ease-enter-snappy);
+  }
+  .ghost-layer.visible .ghost-tab-kbd { pointer-events: auto; }
+  .ghost-tab-kbd:hover { background: rgba(255, 255, 255, 0.12); color: var(--fg-strong); opacity: 1; }
+  .ghost-tab-kbd:active { transform: scale(0.94); }
+  [data-theme="light"] .ghost-tab-kbd { background: rgba(13, 13, 13, 0.05); border-color: rgba(13, 13, 13, 0.10); }
+
+  .composer-input-wrap.has-ghost textarea::placeholder { color: transparent; }
+  .composer-box textarea {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    resize: none;
+    min-height: 26px;
+    max-height: 140px;
+    font-family: var(--font);
+    font-size: var(--text-base);
+    line-height: var(--lh-input);
+    color: var(--fg-strong);
+  }
+  .composer-box textarea::placeholder { color: var(--fg-subtle); }
+
+  .comp-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: nowrap; min-width: 0; }
+  .comp-group { display: flex; align-items: center; gap: 3px; min-width: 0; flex-shrink: 1; }
+
+  .plus-btn {
+    width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid; place-items: center; color: var(--fg-secondary);
+    transition: background-color 120ms ease, color 120ms ease, transform var(--dur-fast) var(--ease-enter-snappy);
+  }
+  .plus-btn:hover, .plus-btn.pill-on { background: var(--pill-on-bg); color: var(--fg-strong); }
+  .plus-btn:active { transform: scale(0.93); }
+
+  .comp-text-btn {
+    height: 28px; padding: 0 5px; border-radius: 999px; font-size: 12.5px; color: var(--fg-secondary);
+    display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+    transition: background-color 120ms ease, color 120ms ease, transform var(--dur-fast) var(--ease-enter-snappy);
+  }
+  .comp-text-btn:hover, .comp-text-btn.pill-on { background: var(--pill-on-bg); color: var(--fg-strong); }
+  .comp-text-btn.warn-on { color: var(--warn-orange); }
+  .comp-text-btn:active { transform: scale(0.97); }
+
+  .ctx-wrap { position: relative; display: inline-flex; align-items: center; flex: none; }
+  .ctx-btn {
+    width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: var(--fg-muted);
+    transition: background-color 120ms ease, color 120ms ease, transform var(--dur-fast) var(--ease-enter-snappy);
+  }
+  .ctx-btn:hover, .ctx-btn.pill-on { background: var(--bg-hover); color: var(--fg-secondary); }
+  .ctx-btn:active { transform: scale(0.93); }
+  .ctx-tip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    right: -34px;
+    transform-origin: bottom center;
+    transform: translateY(4px) scale(0.97);
+    z-index: 35;
+    width: 176px;
+    background: var(--bg-popover);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: var(--text-xs);
+    box-shadow: var(--shadow-popover);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur-basic) var(--cubic-enter), transform var(--dur-basic) var(--cubic-enter);
+  }
+  .ctx-tip[data-state="closed"] { display: none; }
+  .ctx-tip[data-state="opening"] { display: flex; opacity: 0; transform: translateY(4px) scale(0.97); }
+  .ctx-tip[data-state="open"] { display: flex; opacity: 1; transform: translateY(0) scale(1); }
+  .ctx-tip[data-state="closing"] {
+    display: flex; opacity: 0; transform: translateY(3px) scale(0.97);
+    transition: opacity var(--dur-fast) var(--cubic-exit), transform var(--dur-fast) var(--cubic-exit);
+  }
+  .ctx-tip-muted { color: var(--fg-strong); opacity: 0.6; }
+  .ctx-tip-strong { color: var(--fg-strong); font-variant-numeric: tabular-nums; }
+
+  .model-bolt { width: 12px; height: 12px; flex: none; color: var(--fg-strong); }
+  #btnModelPop { gap: 5px; padding: 0 7px; }
+  .model-effort-viewport {
+    display: inline-flex;
+    justify-content: center;
+    margin: -4px;
+    padding: 4px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 4px, black calc(100% - 4px), transparent);
+    mask-image: linear-gradient(to right, transparent, black 4px, black calc(100% - 4px), transparent);
+  }
+  .model-effort-layers { display: grid; grid-template-columns: max-content; width: max-content; }
+  .model-effort-item {
+    grid-area: 1 / 1;
+    justify-self: center;
+    width: max-content;
+    white-space: nowrap;
+    color: var(--fg-muted);
+    will-change: opacity, filter;
+  }
+  .model-effort-item[data-effort="ultra"] { color: var(--effort-ultra); }
+  .send-circle {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    flex: none;
+    display: grid;
+    place-items: center;
+    background: var(--send-bg);
+    color: var(--send-fg);
+    transition: background-color var(--dur-basic) ease,
+                color var(--dur-basic) ease,
+                transform 120ms var(--ease-enter-snappy),
+                opacity var(--dur-basic) ease;
+  }
+  .send-circle.dim { background: var(--send-dim-bg); color: var(--send-dim-fg); }
+  .send-circle:hover:not(:disabled) { opacity: 0.9; transform: scale(1.03); }
+  .send-circle:active:not(:disabled) { transform: scale(0.93); }
+  .send-circle svg {
+    position: absolute;
+    transition: opacity var(--dur-basic) var(--ease-enter-snappy), transform var(--dur-basic) var(--ease-enter-snappy);
+  }
+  .send-circle[data-mode="send"] .ico-send { opacity: 1; transform: scale(1); }
+  .send-circle[data-mode="send"] .ico-stop { opacity: 0; transform: scale(0.75); }
+  .send-circle[data-mode="stop"] .ico-send { opacity: 0; transform: scale(0.75); }
+  .send-circle[data-mode="stop"] .ico-stop { opacity: 1; transform: scale(1); }
+
+  /* ==================== Unified Animated Popovers (Pure Scale 0.98 <-> 1, Zero translateY) ==================== */
+  .popover {
+    position: absolute;
+    z-index: 30;
+    background: var(--bg-popover);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 0.5px solid var(--popover-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-popover);
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.98);
+    will-change: transform, opacity;
+  }
+  .popover[data-state="closed"] { display: none; }
+  .popover[data-state="opening"] { display: block; opacity: 0; transform: scale(0.98); }
+  .popover[data-state="open"] {
+    display: block; opacity: 1; pointer-events: auto; transform: scale(1);
+    transition: opacity var(--dur-basic) var(--cubic-enter), transform var(--dur-basic) var(--cubic-enter);
+  }
+  .popover[data-state="closing"] {
+    display: block; opacity: 0; pointer-events: none; transform: scale(0.98);
+    transition: opacity var(--dur-fast) var(--cubic-exit), transform var(--dur-fast) var(--cubic-exit);
+  }
+
+  .threads-pop {
+    left: 10px; top: 46px; right: 10px; padding: 8px; max-height: 300px; overflow-y: auto;
+    transform-origin: top left;
+  }
+
+  /* Unified 260px Morphing Model Stepper <-> Model List */
+  .model-morph-pop {
+    width: 260px; max-width: calc(100vw - 24px); right: 14px; bottom: calc(100% + 10px);
+    transform-origin: bottom right;
+  }
+  .morph-viewport {
+    position: relative; overflow: visible;
+    transition: height var(--dur-stepper-switch) var(--cubic-enter);
+  }
+  .morph-viewport.morphing { overflow: hidden; }
+  .morph-view {
+    width: 100%;
+    transition: opacity var(--dur-moderate) var(--ease-enter-snappy), transform var(--dur-stepper-switch) var(--cubic-enter);
+  }
+  .view-stepper { padding: 10px 10px 12px; }
+  .view-model-list { padding: 8px; max-height: 290px; overflow-y: auto; }
+
+  .model-morph-pop[data-view="stepper"] .view-stepper { position: relative; opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .model-morph-pop[data-view="stepper"] .view-stepper .step-head { transition: opacity var(--dur-moderate) var(--ease-enter-snappy) 56ms, transform var(--dur-stepper-switch) var(--cubic-enter) 56ms; opacity: 1; transform: translateY(0); }
+  .model-morph-pop[data-view="stepper"] .view-stepper .slider-container { transition: opacity var(--dur-moderate) var(--ease-enter-snappy) 40ms, transform var(--dur-stepper-switch) var(--cubic-enter) 40ms; opacity: 1; transform: translateY(0); }
+  .model-morph-pop[data-view="stepper"] .view-model-list { position: absolute; inset: 0 0 auto 0; opacity: 0; transform: translateY(-10px); pointer-events: none; }
+
+  .model-morph-pop[data-view="model-list"] .view-stepper { position: absolute; inset: 0 0 auto 0; opacity: 0; transform: translateY(10px); pointer-events: none; }
+  .model-morph-pop[data-view="model-list"] .view-stepper .step-head { transition: opacity 120ms ease 0ms, transform 180ms var(--cubic-exit) 0ms; opacity: 0; transform: translateY(6px); }
+  .model-morph-pop[data-view="model-list"] .view-stepper .slider-container { transition: opacity 120ms ease 16ms, transform 180ms var(--cubic-exit) 16ms; opacity: 0; transform: translateY(6px); }
+  .model-morph-pop[data-view="model-list"] .view-model-list { position: relative; opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+  .step-head { display: grid; grid-template-columns: 26px 1fr 26px; align-items: start; min-height: 36px; padding: 0 2px; margin-bottom: 6px; }
+  .fast-btn {
+    position: relative; width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: var(--fg-muted);
+    transition: background-color var(--dur-basic) ease, color var(--dur-basic) ease, transform var(--dur-fast) var(--ease-enter-snappy);
+  }
+  .fast-btn:hover { background: var(--bg-hover); color: var(--fg); }
+  .fast-btn:active { transform: scale(0.92); }
+  .fast-btn.on { background: transparent; color: var(--fast-active); }
+  .fast-btn.on:hover { background: var(--bg-hover); color: var(--fast-active); }
+  .fast-btn.on[data-ultra="true"] { color: var(--effort-ultra); }
+  .fast-btn.on[data-ultra="true"]:hover { color: var(--effort-ultra); }
+  .fast-btn svg { position: absolute; transition: opacity 120ms ease, transform 120ms ease; }
+  .fast-btn .bolt-solid { opacity: 0; transform: scale(0.85); }
+  .fast-btn.on .bolt-outline { opacity: 0; transform: scale(0.85); }
+  .fast-btn.on .bolt-solid { opacity: 1; transform: scale(1); }
+  .fast-btn.bolt-pop { animation: bolt-pop 220ms var(--ease-enter-snappy); }
+  @keyframes bolt-pop { 0% { transform: scale(1); } 45% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+  .speed-tip {
+    position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 45; min-width: 112px; padding: 7px 11px;
+    border-radius: 12px; background: var(--bg-popover); border: 0.5px solid var(--popover-border); box-shadow: var(--shadow-popover);
+    pointer-events: none; white-space: nowrap; transform-origin: bottom left;
+    opacity: 0; transform: translateY(4px) scale(0.97);
+    transition: opacity var(--dur-basic) var(--cubic-enter), transform var(--dur-basic) var(--cubic-enter);
+  }
+  .speed-tip[data-state="closed"] { display: none; }
+  .speed-tip[data-state="opening"] { display: block; opacity: 0; transform: translateY(4px) scale(0.97); }
+  .speed-tip[data-state="open"] { display: block; opacity: 1; transform: translateY(0) scale(1); }
+  .speed-tip[data-state="closing"] {
+    display: block; opacity: 0; transform: translateY(3px) scale(0.97);
+    transition: opacity var(--dur-fast) var(--cubic-exit), transform var(--dur-fast) var(--cubic-exit);
+  }
+  .speed-tip-title { font-size: var(--text-sm); font-weight: 500; color: var(--fg-strong); }
+  .speed-tip-sub { font-size: var(--text-xs); color: var(--fg-strong); opacity: 0.65; }
+
+  .step-center { display: flex; flex-direction: column; align-items: center; }
+  .step-effort-title { font-size: 17px; font-weight: 600; line-height: 24px; letter-spacing: -0.32px; color: var(--effort-accent); transition: color 180ms ease; }
+  .step-effort-title[data-maximum="true"] { color: var(--effort-ultra); }
+  .step-model-sub {
+    display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 6px;
+    font-size: var(--text-sm); font-weight: 500; color: var(--fg-muted);
+    transition: background-color 120ms ease, color 120ms ease, transform var(--dur-fast) var(--ease-enter-snappy);
+  }
+  .step-model-sub:hover { background: var(--bg-hover); color: var(--fg); }
+  .step-model-sub:active { transform: scale(0.96); }
+
+  .usage-reminder-wrap {
+    display: grid; grid-template-rows: 0fr; opacity: 0;
+    transition: grid-template-rows var(--dur-stepper-switch) var(--cubic-enter), opacity 220ms var(--ease-enter-snappy);
+  }
+  .usage-reminder-wrap[data-visible="true"] { grid-template-rows: 1fr; opacity: 1; }
+  .usage-reminder-inner { overflow: hidden; min-height: 0; }
+  .usage-reminder {
+    color: var(--fg-muted); font-size: var(--text-xs); line-height: 1.333; font-weight: 400;
+    text-align: center; user-select: none; padding: 2px 4px 8px;
+  }
+
+  /* GPU Double Counter-translateX Effort Slider */
+  .slider-container {
+    height: 32px; margin: 4px 2px 0; position: relative;
+    user-select: none; touch-action: none; cursor: grab;
+  }
+  .slider-container[data-dragging="true"] { cursor: grabbing; }
+  .slider-track-bg {
+    position: absolute; inset: 4px 0; border-radius: 9999px; background: var(--slider-track);
+    box-shadow: inset 0 0 0 0.5px var(--slider-track-border); pointer-events: none;
+  }
+  .slider-visuals {
+    --slider-position: calc(13px + (100% - 26px) * 0.5);
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  .slider-track-clip {
+    position: absolute; inset: 4px 0; border-radius: 9999px; overflow: hidden; z-index: 1;
+  }
+  .slider-range-gpu {
+    position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden;
+    background-color: var(--speed-blue); opacity: 0; pointer-events: none;
+    transform: translateX(calc(var(--slider-position) - 100%));
+    will-change: transform; transition: opacity 160ms ease;
+  }
+  .slider-range-gpu[data-has-fill="true"] { opacity: 1; }
+  .slider-field-counter {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    transform: translateX(calc(100% - var(--slider-position)));
+    will-change: transform; pointer-events: none;
+  }
+  .effort-gradient {
+    position: absolute; inset: 0;
+    --start: #0285ff; --end: #924ff7;
+    --near-start: color-mix(in oklab, var(--start) 85%, var(--end));
+    --near-end: color-mix(in oklab, var(--end) 85%, var(--start));
+    width: 200%; height: 100%; background-size: 50% 100%;
+    background-image: linear-gradient(90deg in oklab, var(--start), var(--near-start) 12.5%, var(--near-end) 37.5%, var(--end) 50%, var(--near-end) 62.5%, var(--near-start) 87.5%, var(--start));
+    opacity: 0; pointer-events: none; transition: opacity 280ms var(--ease-enter-snappy);
+    animation: codex-drift 3s linear infinite reverse;
+  }
+  .slider-range-gpu[data-highlighted="true"] .effort-gradient { opacity: 1; }
+
+  .slider-ticks-layer { position: absolute; inset: 4px 0; z-index: 2; }
+  .slider-tick-hit {
+    position: absolute; top: 50%; width: 24px; height: 28px; transform: translate(-50%, -50%);
+    display: grid; place-items: center; z-index: 2; cursor: pointer;
+  }
+  .slider-tick-dot {
+    width: 4px; height: 4px; border-radius: 50%; background: var(--slider-dot); opacity: 1; transform: scale(1);
+    transition: transform 120ms ease, opacity 220ms ease-in-out, background-color 140ms ease, filter 120ms ease;
+  }
+  .slider-tick-hit.filled .slider-tick-dot { background: rgba(255, 255, 255, 0.30); }
+  .slider-container:not([data-pointer-down="true"]) .slider-tick-hit:hover .slider-tick-dot {
+    transform: scale(2); filter: brightness(0.85); background: var(--fg-secondary);
+  }
+  .slider-container:not([data-pointer-down="true"]) .slider-tick-hit.filled:hover .slider-tick-dot {
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .slider-ticks-layer[data-highlighted="true"] .slider-tick-dot {
+    opacity: 0; transform: scale(0.75); transition: opacity 400ms ease-in-out 100ms, transform 400ms ease;
+  }
+  .slider-ticks-layer[data-fast-mode="true"] .slider-tick-hit.under-speed .slider-tick-dot {
+    opacity: 0; transform: translateX(-85px) scale(0.75);
+  }
+  .slider-thumb-rail {
+    position: absolute; top: 50%; left: 0; width: 28px; height: 28px; margin-left: -14px; margin-top: -14px;
+    z-index: 4; pointer-events: none; transform: translateX(var(--slider-thumb-x, 13px)); will-change: transform;
+  }
+  .slider-thumb {
+    position: absolute; inset: 0; width: 28px; height: 28px; border-radius: 50%;
+    transform: scale(1); background: #ffffff;
+    border: 0.5px solid rgba(255, 255, 255, 0.20); box-shadow: 0 0 2px rgba(0, 0, 0, 0.24), 0 1px 4px rgba(0, 0, 0, 0.32);
+    pointer-events: none;
+    transition: transform var(--dur-basic) var(--ease-basic), box-shadow var(--dur-basic) var(--ease-basic);
+  }
+  .slider-container[data-thumb-hovered="true"] .slider-thumb,
+  .slider-container[data-pointer-down="true"] .slider-thumb,
+  .slider-container[data-dragging="true"] .slider-thumb {
+    transform: scale(1.142857);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38), 0 0 0 0.5px rgba(255, 255, 255, 0.28);
+  }
+  [data-theme="light"] .slider-thumb {
+    border-color: rgba(13, 13, 13, 0.15);
+    box-shadow: 0 0 2px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+  [data-theme="light"] .slider-container[data-thumb-hovered="true"] .slider-thumb,
+  [data-theme="light"] .slider-container[data-pointer-down="true"] .slider-thumb,
+  [data-theme="light"] .slider-container[data-dragging="true"] .slider-thumb {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(13, 13, 13, 0.18);
+  }
+
+  /* Persistent 3-Layer Parallax Particle Field (Float in Ultra+SpeedOFF, Drift in SpeedON) */
+  .speed-dots { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 240ms var(--ease-enter-snappy); }
+  .speed-dots[data-visible="true"] { opacity: 1; }
+  .speed-dots > div {
+    position: absolute; inset: 0; width: 100%; background-size: 100% 100%;
+    animation: effort-float var(--float-duration) ease-in-out var(--phase) infinite alternate;
+  }
+  .speed-dots[data-speed="fast"] > div {
+    width: 200%; background-size: 50% 100%;
+    animation: codex-drift calc(var(--fast-duration) / var(--drift-speed, 1)) linear infinite;
+  }
+  .speed-dots .far {
+    --float-duration: 3.1s; --phase: -0.4s; --fast-duration: 2.5s; --dot: #ffffffb8 0.6px, #ffffff0f 1px, transparent 3px; opacity: 0.6;
+    background-image: radial-gradient(circle at 11% 42%, var(--dot)), radial-gradient(circle at 26% 74%, var(--dot)), radial-gradient(circle at 39% 34%, var(--dot)), radial-gradient(circle at 57% 61%, var(--dot)), radial-gradient(circle at 74% 38%, var(--dot)), radial-gradient(circle at 91% 58%, var(--dot));
+  }
+  .speed-dots .middle {
+    --float-duration: 2.4s; --phase: -1.8s; --fast-duration: 2.0s; --dot: #ffffffb8 0.8px, #ffffff0f 1.2px, transparent 3px; opacity: 0.8;
+    background-image: radial-gradient(circle at 15% 68%, var(--dot)), radial-gradient(circle at 33% 26%, var(--dot)), radial-gradient(circle at 52% 72%, var(--dot)), radial-gradient(circle at 65% 29%, var(--dot)), radial-gradient(circle at 80% 64%, var(--dot)), radial-gradient(circle at 94% 36%, var(--dot));
+  }
+  .speed-dots .near {
+    --float-duration: 1.85s; --phase: -0.9s; --fast-duration: 1.55s; --dot: #ffffffb8 1px, #ffffff0f 1.4px, transparent 3px; opacity: 0.9;
+    background-image: radial-gradient(circle at 6% 29%, var(--dot)), radial-gradient(circle at 21% 52%, var(--dot)), radial-gradient(circle at 44% 48%, var(--dot)), radial-gradient(circle at 62% 76%, var(--dot)), radial-gradient(circle at 77% 24%, var(--dot)), radial-gradient(circle at 88% 50%, var(--dot));
+  }
+  @keyframes effort-float { 0% { transform: translateY(-3px); } 100% { transform: translateY(3px); } }
+  @keyframes codex-drift { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  .mode-pop {
+    left: 14px; bottom: calc(100% + 10px); width: 296px; max-width: calc(100vw - 24px); padding: 8px;
+    transform-origin: bottom left;
+  }
+  .add-pop {
+    left: 14px; bottom: calc(100% + 10px); width: 264px; max-width: calc(100vw - 24px); padding: 8px;
+    transform-origin: bottom left;
+  }
+
+  .pop-title { font-size: var(--text-xs); color: var(--fg-muted); padding: 4px 10px 5px; font-weight: 500; }
+  .pop-item {
+    width: 100%; padding: 8px 10px; border-radius: 9px; text-align: left; display: flex; align-items: center;
+    justify-content: space-between; gap: 8px; font-size: var(--text-sm); color: var(--fg-nav);
+    transition: background-color 120ms ease, color 120ms ease, transform var(--dur-fast) var(--ease-enter-snappy);
+  }
+  .pop-item:hover { background: var(--bg-popover-hover); color: var(--fg-strong); }
+  .pop-item.active { background: var(--bg-active); color: var(--fg-strong); }
+  .pop-item:active { transform: scale(0.98); }
+  .pop-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .appr-row {
+    width: 100%; padding: 8px 9px; border-radius: 9px; text-align: left; display: flex; align-items: center;
+    justify-content: space-between; gap: 10px;
+    transition: background-color 120ms ease, transform var(--dur-fast) var(--ease-enter-snappy);
+  }
+  .appr-row:hover { background: var(--bg-popover-hover); }
+  .appr-row:active { transform: scale(0.985); }
+  .appr-title { font-size: 14.5px; font-weight: 500; color: var(--fg-strong); }
+  .appr-sub { font-size: var(--text-xs); color: var(--fg-muted); margin-top: 2px; }
+  .appr-row.warn-row .appr-title, .appr-row.warn-row .appr-sub { color: var(--warn-orange); }
+  .appr-check { opacity: 0; transform: scale(0.7); transition: opacity 140ms ease, transform 160ms var(--ease-enter-snappy); flex: none; }
+  .appr-row.selected .appr-check { opacity: 1; transform: scale(1); }
+  .kbd-hint { font-size: 11.5px; color: var(--fg-muted); background: rgba(255, 255, 255, 0.08); padding: 1px 5px; border-radius: 5px; }
+
+  /* Quota View */
+  .panel { background: var(--bg-sidebar); border: 0.5px solid var(--border); border-radius: 13px; padding: 12px 13px; display: grid; gap: 9px; }
+  .bar-bg { height: 5px; border-radius: 99px; background: var(--bg-bubble); overflow: hidden; margin-top: 5px; }
+  .bar-fill { height: 100%; border-radius: 99px; background: var(--ok); }
+  .bar-fill.warn { background: var(--warn); }
+  .bar-fill.err { background: var(--err); }
+  .btn-flat {
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-size: var(--text-xs);
+    background: var(--bg-bubble);
+    color: var(--fg);
+    border: 0.5px solid var(--border);
+    transition: background-color 120ms ease, transform var(--dur-fast) var(--ease-enter-snappy);
+  }
+  .btn-flat:hover { background: var(--bg-active); }
+  .btn-flat:active { transform: scale(0.95); }
+  .muted { color: var(--fg-muted); font-size: var(--text-xs); }
+  .mono { font-family: var(--mono); font-size: var(--text-xs); }
+
+  /* Persistent Animated Toast */
+  .toast {
+    position: absolute; top: 48px; left: 50%; transform: translateX(-50%) translateY(-6px) scale(0.97);
+    z-index: 60; background: var(--bg-popover); border: 0.5px solid var(--border); font-size: var(--text-xs);
+    padding: 5px 12px; border-radius: 999px; color: var(--fg-strong); box-shadow: var(--shadow-popover);
+    white-space: nowrap; pointer-events: none; opacity: 0;
+    transition: opacity var(--dur-basic) var(--cubic-enter), transform var(--dur-basic) var(--cubic-enter);
+  }
+  .toast[data-state="closed"] { display: none; }
+  .toast[data-state="opening"] { display: block; opacity: 0; }
+  .toast[data-state="open"] { display: block; opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  .toast[data-state="closing"] {
+    display: block; opacity: 0; transform: translateX(-50%) translateY(-4px) scale(0.97);
+    transition: opacity var(--dur-fast) var(--cubic-exit), transform var(--dur-fast) var(--cubic-exit);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+    .speed-dots > div, .effort-gradient { animation: none !important; }
+  }
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div class="wrap" id="app"></div>
 <script>
 (() => {
-  const MASCOT_ORB = "{{MASCOT_ORB_URI}}";
-  const MASCOT_CHIBI = "{{MASCOT_CHIBI_URI}}";
   let nextId = 1;
   const pending = new Map();
-  let snapshot = null;
   let trustedHostOrigin = null;
+  let hostCaps = {};
+
+  // Dynamic URL regexes (zero protocol literal in source for security boundary)
+  const PROTO_RE = new RegExp("^https?:" + "//", "i");
+  const BARE_URL_RE = new RegExp("(^|[\\s(（【\\[])(https?:" + "//[^\\s<>()\"'`\\]）】]+)", "gi");
+  const IMG_EXT_RE = /\.(png|jpe?g|webp|gif|bmp|svg|ico|avif)(\?.*)?$/i;
+  const NON_IMG_MEDIA_RE = /\.(wav|mp3|m4a|ogg|flac|mp4|mov|webm|avi|mkv|pdf|zip|tar|gz)$/i;
+
+  let view = "chat"; // "chat" | "quota"
+  let openPop = ""; // "" | "threads" | "model" | "mode" | "add"
+  let modelSubView = "stepper"; // "stepper" | "model-list"
+  let ctxPinned = false;
+  let ctxHoverTimer = null;
+  let speedHoverTimer = null;
+  let speedPinTimer = null;
+  let lastTooltipClosedAt = 0;
+
+  let activeContextTokens = 0;
+  let activeContextWindow = 258400;
+  let defaults = {
+    model: null,
+    reasoning_effort: null,
+    service_tier: null,
+    sandbox_mode: "workspace-write",
+    home_dir: "",
+    font_scale: null,
+  };
+  let quota = null;
+  let modelsData = null;
+  let remoteThreads = [];
+  let pins = [];
+  let activeJobs = [];
+
+  let activeThreadId = "";
+  let activeTitle = "New chat";
+  let activeMessages = [];
+  let activeJob = null;
+  let loadingThread = false;
+  let loadingEarlier = false;
+  let threadHasMore = false;
+  let threadStartTurnIndex = 0;
+  let activeThreadIsScheduled = false;
+
+  let draftPrompt = "";
+  let selectedModel = "";
+  let selectedEffort = "";
+  let selectedServiceTier = "default";
+  let approvalPreset = "auto";
+  let selectedSandbox = "workspace-write";
+  let userTouchedModel = false;
+  let userTouchedEffort = false;
+  let userTouchedTier = false;
+  let userTouchedSandbox = false;
+  let selectedCwd = "";
+  let userClearedProject = false;
+  let userSelectedProject = false;
+  let showCwd = false;
+  let sending = false;
+  let pollTimer = null;
+  let lastRenderedStreamText = null;
+  let toastHideTimer = null;
+  let workInSearchQuery = "";
+  let projectSearchQuery = "";
+  let heroSpinCount = 0;
+  let heroExitTimer = null;
+  let sliderSpring = null;
+  let sliderCurrentRatio = 0.5;
+  let wheelAccum = 0;
+  let lastWheelTs = 0;
+
+  // Ghost-Text Tab Autocomplete state
+  let ghostSuggestion = "";
+  let ghostTurnKey = "";
+  let dismissedGhostTurnKey = "";
+  let ghostRequestSeq = 0;
+  let ghostCatchUpTimer = null;
+  let imeComposing = false;
+
+  const expandedUsers = new Set();
+  const expandedTraces = new Set();
+  let lightboxState = null;
+  let isDraggingSlider = false;
+
+  const animTimers = new WeakMap();
+  const copyTimers = new WeakMap();
+  const imageCache = new Map();
+  const imageQueue = [];
+  let activeImageLoads = 0;
+  const MAX_CONCURRENT_IMAGES = 3;
+  const dom = {};
 
   function postToHost(payload) {
     window.parent.postMessage(payload, trustedHostOrigin || "*");
   }
 
   function applyHostContext(ctx) {
-    if (ctx && ctx.styles && ctx.styles.variables) {
-      for (const [k, v] of Object.entries(ctx.styles.variables)) {
-        document.documentElement.style.setProperty(k, String(v));
+    if (!ctx) return;
+    if (ctx.theme) {
+      document.documentElement.setAttribute("data-theme", ctx.theme);
+      document.documentElement.style.colorScheme = ctx.theme === "light" ? "light" : "dark";
+    }
+    const vars = ctx.styles && ctx.styles.variables;
+    if (vars && typeof vars === "object") {
+      const rootStyle = document.documentElement.style;
+      for (const [k, v] of Object.entries(vars)) {
+        if (typeof k === "string" && k.startsWith("--") && typeof v === "string" && v.trim()) {
+          rootStyle.setProperty(k, v.trim());
+        }
       }
+      if (dom.chatInput) resizeChatInput();
     }
   }
 
@@ -156,7 +1470,7 @@
       postToHost({ jsonrpc: "2.0", id, method, params: params || {} });
       setTimeout(() => {
         if (pending.has(id)) { pending.delete(id); reject(new Error("timeout")); }
-      }, 15000);
+      }, 20000);
     });
   }
 
@@ -185,27 +1499,22 @@
     }
     if (msg.method === "ui/notifications/host-context-changed") applyHostContext(msg.params);
     if (msg.method === "ui/notifications/tool-result" && msg.params && msg.params.structuredContent) {
-      snapshot = msg.params.structuredContent;
-      render();
+      applyPanelPayload(msg.params.structuredContent);
     }
   });
 
   function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, c => (
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => (
       { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
     ));
   }
 
-  function fmtDur(ms) {
-    const sec = Math.max(0, Math.round((ms || 0) / 1000));
-    return sec < 60 ? `${sec}s` : `${Math.floor(sec / 60)}m ${sec % 60}s`;
-  }
-
-  function qColor(rem) { return rem <= 15 ? "err" : rem <= 35 ? "warn" : ""; }
-
   function toFileUri(cwd, rel) {
-    const base = String(cwd || "").replace(/\\/g, "/").replace(/\/+$/, "");
-    const tail = String(rel || "").replace(/\\/g, "/").replace(/^\/+/, "");
+    const rawRel = String(rel || "");
+    if (/^file:\/\//i.test(rawRel)) return rawRel;
+    const isAbs = rawRel.startsWith("/") || /^[A-Za-z]:[\\/]/.test(rawRel);
+    const base = isAbs ? "" : String(cwd || "").replace(/\\/g, "/").replace(/\/+$/, "");
+    const tail = rawRel.replace(/\\/g, "/").replace(/^\/+/, "");
     const combined = (base && tail ? `${base}/${tail}` : (base || tail)).replace(/^\/+/, "");
     const encoded = combined.split("/").map((seg, idx) => (
       idx === 0 && /^[A-Za-z]:$/.test(seg) ? seg : encodeURIComponent(seg)
@@ -213,124 +1522,2539 @@
     return "file:///" + encoded;
   }
 
-  function render() {
-    const el = document.getElementById("app");
-    if (!snapshot) {
-      el.innerHTML = `<div class="card"><div class="muted">正在连接本地 Codex Bridge...</div></div>`;
+  function openEl(el) {
+    if (!el) return;
+    const old = animTimers.get(el);
+    if (old) { clearTimeout(old); animTimers.delete(el); }
+    if (el.dataset.state === "open") return;
+    el.dataset.state = "opening";
+    void el.offsetHeight;
+    requestAnimationFrame(() => { if (el.dataset.state === "opening") el.dataset.state = "open"; });
+  }
+
+  function closeEl(el, durationMs = 110) {
+    if (!el) return;
+    const old = animTimers.get(el);
+    if (old) { clearTimeout(old); animTimers.delete(el); }
+    const st = el.dataset.state;
+    if (!st || st === "closed") return;
+    el.dataset.state = "closing";
+    const t = setTimeout(() => {
+      animTimers.delete(el);
+      if (el.dataset.state === "closing") el.dataset.state = "closed";
+    }, durationMs);
+    animTimers.set(el, t);
+  }
+
+  function showToast(msg) {
+    if (!dom.toastBar) return;
+    dom.toastBar.textContent = msg;
+    openEl(dom.toastBar);
+    if (toastHideTimer) clearTimeout(toastHideTimer);
+    toastHideTimer = setTimeout(() => closeEl(dom.toastBar, 110), 2000);
+  }
+
+  function triggerCopiedState(btn, codeLabelEl) {
+    if (!btn) return;
+    const prev = copyTimers.get(btn);
+    if (prev) clearTimeout(prev);
+    btn.dataset.copied = "true";
+    if (codeLabelEl) codeLabelEl.textContent = "Copied";
+    const t = setTimeout(() => {
+      copyTimers.delete(btn);
+      delete btn.dataset.copied;
+      if (codeLabelEl) codeLabelEl.textContent = "Copy";
+    }, 2000);
+    copyTimers.set(btn, t);
+  }
+
+  function copyToClipboard(text, btn, codeLabelEl) {
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => { if (btn) triggerCopiedState(btn, codeLabelEl); }).catch(() => { if (btn) triggerCopiedState(btn, codeLabelEl); });
+    } else if (btn) {
+      triggerCopiedState(btn, codeLabelEl);
+    }
+  }
+
+  function attachAutoScrollFade(el) {
+    if (!el) return;
+    el.classList.add("auto-scroll");
+    let t = null;
+    el.addEventListener("scroll", () => {
+      el.classList.add("scrolling");
+      if (t) clearTimeout(t);
+      t = setTimeout(() => el.classList.remove("scrolling"), 800);
+    }, { passive: true });
+  }
+
+  function fmtWorked(ms) {
+    const sec = Math.max(1, Math.round((ms || 0) / 1000));
+    return sec < 60 ? `${sec}s` : `${Math.floor(sec / 60)}m ${sec % 60}s`;
+  }
+
+  function fmtTok(n) {
+    n = Number(n || 0);
+    if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
+    if (n >= 1e3) return Math.round(n / 1e3) + "k";
+    return String(n);
+  }
+
+  function fmtEffortLabel(e) {
+    const m = { none: "None", minimal: "Minimal", low: "Light", medium: "Medium", high: "High", xhigh: "Extra High", max: "Max", ultra: "Ultra", persistent: "Persistent" };
+    return m[String(e || "").toLowerCase()] || (e || "High");
+  }
+
+  function getModelOptions() {
+    const list = (modelsData && modelsData.models) || [];
+    if (list.length) return list;
+    const def = selectedModel || "";
+    return [{ id: def, display_name: "Codex", supported_reasoning_efforts: ["low", "medium", "high", "xhigh", "max", "ultra"], effective_context_window: 258400, supports_fast_mode: true, service_tiers: [{ id: "priority", name: "Fast" }] }];
+  }
+
+  function getCurrentModelObj() {
+    const list = getModelOptions();
+    return list.find((m) => m.id === selectedModel) || list[0];
+  }
+
+  function fmtModelDisplay(id) {
+    const list = (modelsData && modelsData.models) || [];
+    const hit = list.find((x) => x.id === id);
+    const raw = (hit && hit.display_name) || String(id || "Codex");
+    return raw.replace(/^gpt-/i, "GPT-").replace(/-([a-zA-Z])/g, (_, ch) => " " + ch.toUpperCase());
+  }
+
+  function getEffortOptions() {
+    const cur = getCurrentModelObj();
+    return (cur && cur.supported_reasoning_efforts && cur.supported_reasoning_efforts.length)
+      ? cur.supported_reasoning_efforts
+      : ["low", "medium", "high", "xhigh", "max", "ultra"];
+  }
+
+  function getFastTierId() {
+    const cur = getCurrentModelObj();
+    return (cur && Array.isArray(cur.service_tiers) && cur.service_tiers[0] && cur.service_tiers[0].id) || "priority";
+  }
+
+  function isSpeedOn() {
+    const st = String(selectedServiceTier || "").toLowerCase();
+    return st === "priority" || st === "fast";
+  }
+
+  function isRunningNow() {
+    return Boolean(activeJob && (activeJob.status === "running" || activeJob.status === "cancelling"));
+  }
+
+  function approvalLabel() {
+    if (approvalPreset === "ask") return "Read-only";
+    if (approvalPreset === "full") return "Full access";
+    return "Workspace write";
+  }
+
+  function presetFromSandbox(sb) {
+    if (sb === "read-only") return "ask";
+    if (sb === "danger-full-access") return "full";
+    return "auto";
+  }
+
+  function applySandboxMode(sb) {
+    const normalized = (sb === "read-only" || sb === "workspace-write" || sb === "danger-full-access")
+      ? sb
+      : "workspace-write";
+    selectedSandbox = normalized;
+    approvalPreset = presetFromSandbox(normalized);
+  }
+
+  function applyDefaults(d) {
+    if (!d || typeof d !== "object") return;
+    defaults = {
+      model: d.model != null ? d.model : defaults.model,
+      reasoning_effort: d.reasoning_effort != null ? d.reasoning_effort : defaults.reasoning_effort,
+      service_tier: d.service_tier != null ? d.service_tier : defaults.service_tier,
+      sandbox_mode: d.sandbox_mode || defaults.sandbox_mode || "workspace-write",
+      home_dir: d.home_dir || defaults.home_dir || "",
+      font_scale: d.font_scale != null ? d.font_scale : defaults.font_scale,
+    };
+    if (d.font_scale != null) {
+      const sc = Number(d.font_scale);
+      if (Number.isFinite(sc) && sc >= 0.75 && sc <= 1.5) {
+        document.documentElement.style.setProperty("--agy-font-scale", String(sc));
+        if (dom.chatInput) resizeChatInput();
+      }
+    }
+    if (!userTouchedModel && !selectedModel && defaults.model) selectedModel = defaults.model;
+    if (!userTouchedEffort && !selectedEffort && defaults.reasoning_effort) selectedEffort = defaults.reasoning_effort;
+    if (!userTouchedTier && defaults.service_tier) selectedServiceTier = defaults.service_tier;
+    if (!userTouchedSandbox) applySandboxMode(defaults.sandbox_mode || "workspace-write");
+  }
+
+  function findRunningJobForThread(tid) {
+    if (!tid) return null;
+    return activeJobs.find((j) => j && j.thread_id === tid && (j.status === "running" || j.status === "cancelling")) || null;
+  }
+
+  function applyPanelPayload(sc) {
+    if (!sc || typeof sc !== "object") return;
+    if (sc.defaults) applyDefaults(sc.defaults);
+    if (Array.isArray(sc.pins)) pins = sc.pins;
+    if (Array.isArray(sc.active_jobs)) activeJobs = sc.active_jobs;
+    if (Array.isArray(sc.threads)) remoteThreads = sc.threads;
+    if (sc.quota) quota = sc.quota;
+    maybeAutoPickDefaultProject();
+    patchComposerControls(false);
+    patchThreadsPopover();
+    patchNewChatHeroAndRail();
+    if (openPop === "projects") patchProjectsPopover();
+    if (view === "quota") patchQuotaView();
+  }
+
+  /* ==================== Geometric UI Icons, Project Discovery & Spring Engine ==================== */
+  const SVG_CLOUD_HERO = `<svg class="codex-hero-cloud-svg" width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="8" width="36" height="32" rx="9"/><polyline points="15 19 22 24.5 15 30"/><line x1="25" y1="30" x2="33" y2="30"/></svg>`;
+  const SVG_LAPTOP_16 = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3" width="11" height="7.5" rx="1.5"/><path d="M1.5 12.5h13"/></svg>`;
+  const SVG_FOLDER_16 = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.8l1.4 1.5h4.8A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/></svg>`;
+  const SVG_SEARCH_16 = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L13.5 13.5"/></svg>`;
+  const SVG_CHECK_16 = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>`;
+  const SVG_CHEV_RIGHT_12 = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4.5 2.5 8 6 4.5 9.5"/></svg>`;
+  const SVG_PLUS_16 = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="3" x2="8" y2="13"/><line x1="3" y1="8" x2="13" y2="8"/></svg>`;
+  const SVG_CLOSE_16 = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg>`;
+  const SVG_BOLT_OUTLINE_16 = `<svg class="bolt-outline" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="9 1.5 3.5 9 8 9 7 14.5 12.5 7 8 7 9 1.5"/></svg>`;
+  const SVG_BOLT_FILL_16 = `<svg class="bolt-solid" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true"><polygon points="9 1.5 3.5 9 8 9 7 14.5 12.5 7 8 7 9 1.5"/></svg>`;
+  const SVG_RESET_16 = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.4-3.5L3 6"/><polyline points="3 2.5 3 6 6.5 6"/></svg>`;
+
+  function isAutoTempCwd(cwd) {
+    const clean = String(cwd || "").trim().replace(/\\/g, "/").replace(/\/+$/, "");
+    if (!clean) return true;
+    const home = String(defaults.home_dir || "").trim().replace(/\\/g, "/").replace(/\/+$/, "");
+    if (home && clean === home) return true;
+    if (/\/Documents\/Codex\/\d{4}-\d{2}-\d{2}\/new-chat$/i.test(clean)) return true;
+    if (/\/workspaces\/\d{4}-\d{2}-\d{2}$/i.test(clean)) return true;
+    if (/^\/(tmp|private\/tmp|var\/folders)(\/|$)/i.test(clean)) return true;
+    if (/\/\.gemini\/antigravity\/brain\/[^/]+\/scratch$/i.test(clean)) return true;
+    return false;
+  }
+
+  function projectNameFromCwd(cwd) {
+    const clean = String(cwd || "").trim().replace(/\\/g, "/").replace(/\/+$/, "");
+    if (!clean) return "";
+    const segs = clean.split("/").filter(Boolean);
+    return segs.length ? segs[segs.length - 1] : clean;
+  }
+
+  function getKnownProjects() {
+    const byPath = new Map();
+    const addPath = (raw, allowTemp = false) => {
+      const clean = String(raw || "").trim().replace(/\/+$/, "");
+      if (!clean) return;
+      if (!allowTemp && isAutoTempCwd(clean)) return;
+      if (byPath.has(clean)) return;
+      const name = projectNameFromCwd(clean);
+      if (!name) return;
+      byPath.set(clean, { cwd: clean, name });
+    };
+    if (selectedCwd && selectedCwd.trim()) addPath(selectedCwd, true);
+    for (const t of remoteThreads) if (t && t.cwd) addPath(t.cwd, false);
+    for (const p of pins) if (p && p.cwd) addPath(p.cwd, false);
+    return Array.from(byPath.values());
+  }
+
+  function maybeAutoPickDefaultProject() {
+    if (activeThreadId || activeMessages.length || userClearedProject || userSelectedProject || selectedCwd.trim()) return;
+    const list = getKnownProjects();
+    if (list.length) {
+      selectedCwd = list[0].cwd;
+      if (dom.inpCwd && document.activeElement !== dom.inpCwd) dom.inpCwd.value = selectedCwd;
+    }
+  }
+
+  function isNewChatState() {
+    return !activeThreadId && !activeMessages.length && !isRunningNow();
+  }
+
+  function createCodexSliderSpring(onFrame) {
+    const STIFFNESS = 300;
+    const DAMPING = 27;
+    let value = 0;
+    let velocity = 0;
+    let target = 0;
+    let rafId = 0;
+    let lastTs = 0;
+
+    function step(ts) {
+      const dt = Math.min(0.032, Math.max(0.001, (ts - lastTs) / 1000));
+      lastTs = ts;
+      const accel = -STIFFNESS * (value - target) - DAMPING * velocity;
+      velocity += accel * dt;
+      value += velocity * dt;
+      if (Math.abs(value - target) < 0.0001 && Math.abs(velocity) < 0.001) {
+        value = target;
+        velocity = 0;
+        rafId = 0;
+        onFrame(value);
+        return;
+      }
+      onFrame(value);
+      rafId = requestAnimationFrame(step);
+    }
+
+    return {
+      jump(v) {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        value = target = v;
+        velocity = 0;
+        onFrame(value);
+      },
+      animateTo(v) {
+        target = v;
+        if (Math.abs(value - target) < 0.0001 && Math.abs(velocity) < 0.001) {
+          value = target;
+          onFrame(value);
+          return;
+        }
+        if (!rafId) {
+          lastTs = performance.now();
+          rafId = requestAnimationFrame(step);
+        }
+      },
+      get() { return value; },
+    };
+  }
+
+  function animateTriggerEffortSwap(viewportEl, layersEl, nextEffort, nextLabel, animate = true) {
+    if (!viewportEl || !layersEl) return;
+    const effKey = String(nextEffort || "").toLowerCase();
+    const prevItem = layersEl.querySelector('[data-active="true"]');
+    if (prevItem && prevItem.dataset.effort === effKey && prevItem.textContent === nextLabel) return;
+
+    if (!animate || !prevItem || typeof prevItem.animate !== "function") {
+      layersEl.innerHTML = `<span class="model-effort-item" data-active="true" data-effort="${esc(effKey)}">${esc(nextLabel)}</span>`;
+      viewportEl.style.width = "";
       return;
     }
-    const active = (snapshot.active_calls || [])[0] || null;
-    const last = (snapshot.history || [])[0] || null;
-    const item = active || last;
-    const isRunning = Boolean(active);
-    const orbCls = isRunning ? "running" : (!item ? "idle" : item.status === "completed" ? "ok" : "err");
-    const statusText = isRunning ? "执行中" : (!item ? "待命中" : item.status === "completed" ? "已完成" : "失败/中断");
-    const pillCls = isRunning ? "run" : (!item ? "" : item.status === "completed" ? "ok" : "err");
-    const steps = (item && item.steps) || [];
-    const files = (item && item.changed_files) || [];
-    const q = snapshot.quota || null;
-    const p5 = q && q.primary ? q.primary.remaining_percent : null;
-    const pw = q && q.secondary ? q.secondary.remaining_percent : null;
 
-    el.innerHTML = `
-      <div class="card">
-        <div class="row">
-          <span class="title">Codex 悬浮监控</span>
-          <div style="display:flex;gap:6px;align-items:center">
-            <span class="pill ${pillCls}">${esc(statusText)}</span>
-            <button id="refreshBtn">刷新</button>
-          </div>
-        </div>
+    const startW = viewportEl.getBoundingClientRect().width;
+    const nextItem = document.createElement("span");
+    nextItem.className = "model-effort-item";
+    nextItem.dataset.effort = effKey;
+    nextItem.dataset.active = "true";
+    nextItem.textContent = nextLabel;
+    layersEl.appendChild(nextItem);
 
-        <div class="hero">
-          <div class="orb-wrap ${orbCls}" title="本地官方 Codex 状态球">
-            <div class="orb-ring"></div>
-            <div class="orb-inner">
-              ${MASCOT_ORB ? `<img src="${MASCOT_ORB}" alt="Mascot" />` : `<span style="font-size:18px">🐾</span>`}
-            </div>
-            <span class="orb-dot"></span>
-          </div>
-          <div style="min-width:0;flex:1">
-            <div class="row">
-              <span class="title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-                ${esc(item ? (item.session_name ? `会话：${item.session_name}` : (item.model || "Codex")) : "随时准备开工")}
-              </span>
-              <span class="muted">${item ? fmtDur(isRunning ? item.elapsed_ms : item.duration_ms) : ""}</span>
-            </div>
-            <div class="muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px">
-              ${esc(item ? (item.progress_note || item.prompt_preview || item.cwd || "") : "发任务给 Antigravity，拆解后自动路由执行")}
-            </div>
-          </div>
-        </div>
+    // border-box width of viewportEl includes 4px left + 4px right padding (= 8px)
+    const targetW = nextItem.getBoundingClientRect().width + 8;
+    const timing = { duration: 300, easing: "cubic-bezier(0.22, 1.12, 0.36, 1)", fill: "both" };
 
-        ${item ? `<div class="progress-track"><div class="progress-bar ${isRunning ? "indet" : (item.status === "completed" ? "" : "err")}"></div></div>` : ""}
+    prevItem.dataset.active = "false";
+    const outAnim = prevItem.animate(
+      [
+        { opacity: 1, filter: "blur(0px)" },
+        { opacity: 0, filter: "blur(4px)" },
+      ],
+      timing
+    );
+    outAnim.onfinish = () => prevItem.remove();
 
-        ${!isRunning && MASCOT_CHIBI ? `
-          <div class="idle-box">
-            <img src="${MASCOT_CHIBI}" alt="Chibi" />
-            <div>
-              <div style="font-weight:600;font-size:12px">本地安全模式运行中</div>
-              <div class="muted">今日已调用 ${snapshot.stats ? snapshot.stats.today_calls : 0} 次 · 已绑 ${(snapshot.sessions || []).length} 个命名会话</div>
-            </div>
-          </div>` : ""}
+    const inAnim = nextItem.animate(
+      [
+        { opacity: 0, filter: "blur(4px)" },
+        { opacity: 1, filter: "blur(0px)" },
+      ],
+      timing
+    );
+    inAnim.onfinish = () => { inAnim.cancel(); };
 
-        ${steps.length ? `<div class="steps">${steps.slice(-5).map(s => `
-          <div class="step"><span class="step-dot"></span><span class="step-text">${esc(s.label || s.kind)}</span></div>
-        `).join("")}</div>` : ""}
-
-        ${item && item.error ? `<div class="errbox">${esc(item.error)}</div>` : ""}
-
-        ${files.length ? `<div><div class="muted" style="margin-bottom:5px">改动文件 (${files.length}) · 点击打开</div><div class="chips">${files.slice(0, 8).map(f => `
-          <span class="chip file-chip" data-path="${esc(f.path)}">${esc(f.status)} ${esc(f.path)}</span>`).join("")}</div></div>` : ""}
-
-        <div class="quota-strip">
-          <div class="q-mini">
-            <div class="row"><span class="muted">5h 额度</span><b style="font-size:11.5px">${p5 == null ? "-" : p5 + "%"}</b></div>
-            <div class="q-bar"><div class="q-fill ${p5 == null ? "" : qColor(p5)}" style="width:${p5 == null ? 0 : p5}%"></div></div>
-          </div>
-          <div class="q-mini">
-            <div class="row"><span class="muted">周额度</span><b style="font-size:11.5px">${pw == null ? "-" : pw + "%"}</b></div>
-            <div class="q-bar"><div class="q-fill ${pw == null ? "" : qColor(pw)}" style="width:${pw == null ? 0 : pw}%"></div></div>
-          </div>
-        </div>
-      </div>`;
-
-    const rBtn = document.getElementById("refreshBtn");
-    if (rBtn) rBtn.onclick = () => poll(true);
-    document.querySelectorAll(".file-chip").forEach(chip => {
-      chip.onclick = () => {
-        if (!item || !item.cwd) return;
-        sendReq("com.google.antigravity/toggle-aux-pane", {
-          tabType: "fileView",
-          uri: toFileUri(item.cwd, chip.dataset.path || ""),
-        }).catch(() => {});
+    if (startW > 0 && targetW > 8 && Math.abs(startW - targetW) > 0.5) {
+      const wAnim = viewportEl.animate([{ width: `${startW}px` }, { width: `${targetW}px` }], timing);
+      wAnim.onfinish = () => {
+        wAnim.cancel();
+        viewportEl.style.width = "";
       };
+    }
+  }
+
+  function fmtResetTime(tsUnix) {
+    if (!tsUnix) return "";
+    const d = new Date(tsUnix < 1e12 ? tsUnix * 1000 : tsUnix);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  }
+
+  function clampPct(v) {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 0;
+  }
+
+  function winLabel(win, fallback, shortMode) {
+    const mins = win && Number(win.window_minutes || 0);
+    if (mins === 10080) return shortMode ? "Weekly" : "Weekly limit";
+    if (mins >= 1440) return shortMode ? `${Math.round(mins / 1440)}d` : `${Math.round(mins / 1440)}-day limit`;
+    if (mins >= 60) return shortMode ? `${Math.round(mins / 60)}h` : `${Math.round(mins / 60)}-hour limit`;
+    return fallback;
+  }
+
+  function cleanHeartbeatText(raw) {
+    const src = String(raw || "");
+    const hbRe = /<heartbeat>[\s\S]*?<\/heartbeat>/gi;
+    if (!hbRe.test(src)) return { text: src, isScheduled: false };
+    const stripped = src.replace(hbRe, "").trim();
+    if (stripped) return { text: stripped, isScheduled: true };
+    const msgMatch = src.match(/<message>([\s\S]*?)<\/message>/i);
+    return { text: msgMatch ? msgMatch[1].trim() : "", isScheduled: true };
+  }
+
+  const SAFE_DATA_IMG_RE = /^data:image\/(png|jpeg|jpg|gif|webp);base64,[A-Za-z0-9+/=]+$/i;
+  function imgCacheKey(path, cwd) { return `${String(path || "").trim()}::${String(cwd || "").trim()}`; }
+  function normalizeImgPathForDedup(p) {
+    let s = String(p || "").trim().replace(/^<|>$/g, "");
+    try { s = decodeURIComponent(s); } catch (_) {}
+    return s.replace(/^file:\/\//i, "").replace(/\\/g, "/").toLowerCase();
+  }
+  function baseFileName(p) {
+    const clean = String(p || "").replace(/^<|>$/g, "").replace(/[?#].*$/, "");
+    const segs = clean.split(/[\\/]/).filter(Boolean);
+    return segs.length ? segs[segs.length - 1] : clean;
+  }
+
+  function pumpImageQueue() {
+    while (activeImageLoads < MAX_CONCURRENT_IMAGES && imageQueue.length > 0) {
+      const task = imageQueue.shift();
+      activeImageLoads++;
+      sendReq("tools/call", {
+        name: "codex_app_load_image",
+        arguments: { path: task.path, cwd: task.cwd || undefined, max_edge: 1200 },
+      }).then((res) => {
+        const sc = res && res.structuredContent;
+        if (sc && sc.ok && typeof sc.data_uri === "string" && SAFE_DATA_IMG_RE.test(sc.data_uri)) {
+          imageCache.set(task.key, { status: "ok", data_uri: sc.data_uri, name: sc.name || baseFileName(task.path), path: sc.path || task.path });
+        } else {
+          imageCache.set(task.key, { status: "error", error: (sc && sc.error) || "Unavailable", path: task.path });
+        }
+      }).catch(() => {
+        imageCache.set(task.key, { status: "error", error: "Load failed", path: task.path });
+      }).finally(() => {
+        activeImageLoads--;
+        patchImageSlotsInDom(task.key);
+        pumpImageQueue();
+      });
+    }
+  }
+
+  function queueLocalImage(path, cwd) {
+    const key = imgCacheKey(path, cwd);
+    if (imageCache.has(key)) return imageCache.get(key);
+    const entry = { status: "loading", path };
+    imageCache.set(key, entry);
+    imageQueue.push({ key, path, cwd });
+    pumpImageQueue();
+    return entry;
+  }
+
+  function renderImageSlotInner(entry, alt, path, isRemote) {
+    if (isRemote) {
+      return `
+        <a class="md-img-err md-link ext-link" href="#" data-ext-url="${esc(path)}" title="${esc(path)}">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span>${esc(alt || baseFileName(path) || "External image")}</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>`;
+    }
+    if (entry && entry.status === "ok" && typeof entry.data_uri === "string" && SAFE_DATA_IMG_RE.test(entry.data_uri)) {
+      const safeUri = esc(entry.data_uri);
+      return `<img class="md-img" src="${safeUri}" alt="${esc(alt || entry.name || "")}" data-lb-src="${safeUri}" data-lb-alt="${esc(alt || entry.name || "")}" data-lb-path="${esc(entry.path || path)}" />`;
+    }
+    if (entry && entry.status === "error") {
+      return `<a class="md-img-err md-link local-link" href="#" data-local-path="${esc(path)}"><span>${esc(alt || baseFileName(path))}</span></a>`;
+    }
+    return `<div class="md-img-skeleton"><span>${esc(alt || baseFileName(path) || "Loading...")}</span></div>`;
+  }
+
+  function buildImageSlotHtml(rawPath, alt, cwd) {
+    const clean = String(rawPath || "").trim().replace(/^<|>$/g, "");
+    if (!clean) return "";
+    if (/^data:image\//i.test(clean)) {
+      if (SAFE_DATA_IMG_RE.test(clean)) {
+        const safeUri = esc(clean);
+        return `<span class="md-img-slot"><img class="md-img" src="${safeUri}" alt="${esc(alt || "Image")}" data-lb-src="${safeUri}" data-lb-alt="${esc(alt || "Image")}" data-lb-path="" /></span>`;
+      }
+      return `<span class="md-img-slot"><span class="md-img-err"><span>${esc(alt || "Unsupported image data")}</span></span></span>`;
+    }
+    if (PROTO_RE.test(clean)) return `<span class="md-img-slot">${renderImageSlotInner(null, alt, clean, true)}</span>`;
+    const key = imgCacheKey(clean, cwd);
+    const entry = queueLocalImage(clean, cwd);
+    return `<span class="md-img-slot" data-img-key="${esc(key)}" data-img-alt="${esc(alt || "")}" data-img-path="${esc(clean)}">${renderImageSlotInner(entry, alt, clean, false)}</span>`;
+  }
+
+  function patchImageSlotsInDom(key) {
+    const entry = imageCache.get(key);
+    if (!entry) return;
+    document.querySelectorAll("[data-img-key]").forEach((slot) => {
+      if (slot.dataset.imgKey !== key) return;
+      slot.innerHTML = renderImageSlotInner(entry, slot.dataset.imgAlt || "", slot.dataset.imgPath || "", false);
     });
   }
 
-  async function poll(withQuota) {
+  const CODE_LINK_SVG = `<svg class="link-code-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 6 2 12 8 18"/><polyline points="16 6 22 12 16 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>`;
+  const COPY_STACK_SVG = `<span class="copy-ico-stack"><svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`;
+  const COPY_STACK_SM_SVG = `<span class="copy-ico-stack sm"><svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`;
+
+  function looksLikeLocalFile(dest) {
+    if (!dest) return false;
+    if (dest.startsWith("/") || dest.startsWith("~/") || dest.startsWith("./") || dest.startsWith("../") || /^file:\/\//i.test(dest)) return true;
+    if (/^[A-Za-z]:[\\/]/.test(dest)) return true;
+    return /\.[a-z0-9]{1,8}(#L\d+(-\d+)?)?$/i.test(dest);
+  }
+
+  function parseTableRow(line) {
+    let s = line.trim();
+    if (s.startsWith("|")) s = s.slice(1);
+    if (s.endsWith("|") && !s.endsWith("\\|")) s = s.slice(0, -1);
+    const cells = [];
+    let cur = "";
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] === "\\" && i + 1 < s.length && s[i + 1] === "|") { cur += "|"; i++; }
+      else if (s[i] === "|") { cells.push(cur.trim()); cur = ""; }
+      else cur += s[i];
+    }
+    cells.push(cur.trim());
+    return cells;
+  }
+
+  function isTableSepLine(line) {
+    const t = line.trim();
+    return t.includes("-") && (/^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$/.test(t) || /^\|\s*:?-{2,}:?\s*\|$/.test(t));
+  }
+
+  function parseTableAligns(line) {
+    return parseTableRow(line).map((c) => {
+      const t = c.trim();
+      if (t.startsWith(":") && t.endsWith(":")) return "center";
+      if (t.endsWith(":")) return "right";
+      return "left";
+    });
+  }
+
+  function parseImageOnlyLine(line) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("![")) return null;
+    const re = /!\[([^\]]*)\]\((<[^>]+>|[^)\s]+)(?:\s+"[^"]*")?\)/g;
+    const found = [];
+    let lastEnd = 0;
+    let m;
+    while ((m = re.exec(trimmed)) !== null) {
+      if (trimmed.slice(lastEnd, m.index).trim()) return null;
+      const dest = m[2].replace(/^<|>$/g, "").trim();
+      if (NON_IMG_MEDIA_RE.test(dest)) return null;
+      found.push({ alt: m[1], src: dest });
+      lastEnd = re.lastIndex;
+    }
+    return (found.length && !trimmed.slice(lastEnd).trim()) ? found : null;
+  }
+
+  function renderMd(raw, ctx) {
+    const cwd = (ctx && ctx.cwd) || selectedCwd || "";
+    const renderedImages = (ctx && ctx.renderedImages) || new Set();
+    const src = String(raw || "").replace(/\r\n/g, "\n");
+    const codeBlocks = [];
+    const makeCode = (lang, clean) => (
+      `<div class="code-wrap"><div class="code-head"><span>${esc(lang || "code")}</span><button class="copy-code-btn" data-code="${esc(clean)}">${COPY_STACK_SM_SVG}<span class="copy-code-lbl">Copy</span></button></div><pre><code>${esc(clean)}</code></pre></div>`
+    );
+    let fenced = src.replace(/```([a-zA-Z0-9_+-]*)[ \t]*\n([\s\S]*?)```/g, (_, lang, code) => {
+      const idx = codeBlocks.length;
+      codeBlocks.push(makeCode(lang, code.replace(/\n$/, "")));
+      return `\n\u0000BLK${idx}\u0000\n`;
+    });
+    const openFence = fenced.match(/```([a-zA-Z0-9_+-]*)[ \t]*\n([\s\S]*)$/);
+    if (openFence) {
+      const idx = codeBlocks.length;
+      codeBlocks.push(makeCode(openFence[1], openFence[2]));
+      fenced = fenced.slice(0, openFence.index) + `\n\u0000BLK${idx}\u0000\n`;
+    }
+
+    function fmtInline(text) {
+      const tokens = [];
+      const put = (html) => { const id = tokens.length; tokens.push(html); return `\u0001TOK${id}\u0001`; };
+      let s = String(text || "").replace(/`([^`\n]+)`/g, (_, code) => put(`<code class="inline-code">${esc(code)}</code>`));
+      s = s.replace(/!\[([^\]]*)\]\((<[^>]+>|[^)\s]+)(?:\s+"[^"]*")?\)/g, (_, alt, rawDest) => {
+        const dest = rawDest.replace(/^<|>$/g, "").trim();
+        if (NON_IMG_MEDIA_RE.test(dest)) return put(`<a class="md-link local-link" href="#" data-local-path="${esc(dest)}">${CODE_LINK_SVG}<span>${esc(alt || baseFileName(dest))}</span></a>`);
+        renderedImages.add(normalizeImgPathForDedup(dest));
+        return put(buildImageSlotHtml(dest, alt, cwd));
+      });
+      s = s.replace(/\[([^\]]+)\]\((<[^>]+>|[^)\s]+)(?:\s+"[^"]*")?\)/g, (_, label, rawDest) => {
+        const dest = rawDest.replace(/^<|>$/g, "").trim();
+        const lbl = esc(label).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        if (PROTO_RE.test(dest)) return put(`<a class="md-link ext-link" href="#" data-ext-url="${esc(dest)}">${lbl}</a>`);
+        if (looksLikeLocalFile(dest)) return put(`<a class="md-link local-link" href="#" data-local-path="${esc(dest)}">${CODE_LINK_SVG}<span>${lbl}</span></a>`);
+        return put(`<span class="md-link">${lbl}</span>`);
+      });
+      s = s.replace(BARE_URL_RE, (full, lead, url) => {
+        const trimmed = url.replace(/[.,;:!?]+$/, "");
+        return `${lead}${put(`<a class="md-link ext-link" href="#" data-ext-url="${esc(trimmed)}">${esc(trimmed)}</a>`)}${url.slice(trimmed.length)}`;
+      });
+      s = esc(s);
+      s = s.replace(/\*\*\*([^*\n]+)\*\*\*/g, "<strong><em>$1</em></strong>");
+      s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/~~([^~\n]+)~~/g, "<del>$1</del>");
+      s = s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
+      return s.replace(/\u0001TOK(\d+)\u0001/g, (_, n) => tokens[Number(n)] || "");
+    }
+
+    const lines = fenced.split("\n");
+    let html = "";
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      const trimmed = line.trim();
+      if (!trimmed) { i++; continue; }
+      const mb = trimmed.match(/^\u0000BLK(\d+)\u0000$/);
+      if (mb) { html += codeBlocks[Number(mb[1])]; i++; continue; }
+      if (/^(?:[-*_]\s*){3,}$/.test(trimmed)) { html += `<hr class="md-hr" />`; i++; continue; }
+      const mh = line.match(/^(#{1,4})\s+(.*)$/);
+      if (mh) { html += `<h${mh[1].length}>${fmtInline(mh[2].trim())}</h${mh[1].length}>`; i++; continue; }
+      if (line.includes("|") && i + 1 < lines.length && isTableSepLine(lines[i + 1])) {
+        const headers = parseTableRow(line);
+        const aligns = parseTableAligns(lines[i + 1]);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].trim() && lines[i].includes("|") && !/^\u0000BLK\d+\u0000$/.test(lines[i].trim())) {
+          rows.push(parseTableRow(lines[i]));
+          i++;
+        }
+        const ths = headers.map((h, ci) => `<th style="text-align:${aligns[ci] || "left"}">${fmtInline(h)}</th>`).join("");
+        const trs = rows.map((r) => `<tr>${headers.map((_, ci) => `<td style="text-align:${aligns[ci] || "left"}">${fmtInline(r[ci] || "")}</td>`).join("")}</tr>`).join("");
+        html += `<div class="md-table-container"><table class="md-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
+        continue;
+      }
+      if (/^\s*>\s?/.test(line)) {
+        const ql = [];
+        while (i < lines.length && /^\s*>\s?/.test(lines[i])) { ql.push(lines[i].replace(/^\s*>\s?/, "")); i++; }
+        html += `<blockquote class="md-quote">${ql.map((l) => l.trim() ? `<p>${fmtInline(l)}</p>` : "").join("")}</blockquote>`;
+        continue;
+      }
+      if (/^\s*[-*•]\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) { items.push(lines[i].replace(/^\s*[-*•]\s+/, "")); i++; }
+        html += `<ul>${items.map((it) => `<li>${fmtInline(it)}</li>`).join("")}</ul>`;
+        continue;
+      }
+      if (/^\s*\d+\.\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) { items.push(lines[i].replace(/^\s*\d+\.\s+/, "")); i++; }
+        html += `<ol>${items.map((it) => `<li>${fmtInline(it)}</li>`).join("")}</ol>`;
+        continue;
+      }
+      const imgBatch = parseImageOnlyLine(line);
+      if (imgBatch) {
+        const allImgs = [...imgBatch];
+        i++;
+        while (i < lines.length) {
+          const next = parseImageOnlyLine(lines[i]);
+          if (!next) break;
+          allImgs.push(...next);
+          i++;
+        }
+        allImgs.forEach((im) => renderedImages.add(normalizeImgPathForDedup(im.src)));
+        html += `<div class="md-gallery">${allImgs.map((im) => buildImageSlotHtml(im.src, im.alt, cwd)).join("")}</div>`;
+        continue;
+      }
+      const pLines = [line];
+      i++;
+      while (
+        i < lines.length && lines[i].trim()
+        && !/^\u0000BLK\d+\u0000$/.test(lines[i].trim())
+        && !/^#{1,4}\s+/.test(lines[i])
+        && !/^\s*[-*•]\s+/.test(lines[i])
+        && !/^\s*\d+\.\s+/.test(lines[i])
+        && !/^\s*>\s?/.test(lines[i])
+        && !parseImageOnlyLine(lines[i])
+        && !(lines[i].includes("|") && i + 1 < lines.length && isTableSepLine(lines[i + 1]))
+      ) { pLines.push(lines[i]); i++; }
+      html += `<p>${pLines.map((pl) => fmtInline(pl)).join("<br />")}</p>`;
+    }
+    return html || `<p>${esc(src)}</p>`;
+  }
+
+  function renderExtraImages(images, renderedSet, cwd) {
+    if (!Array.isArray(images) || !images.length) return "";
+    const remaining = [];
+    for (const img of images) {
+      const p = img.path || img.raw_path || img.url || "";
+      if (!p || NON_IMG_MEDIA_RE.test(p)) continue;
+      const norm = normalizeImgPathForDedup(p);
+      if (renderedSet && renderedSet.has(norm)) continue;
+      if (renderedSet) renderedSet.add(norm);
+      remaining.push({ src: p, alt: img.alt || baseFileName(p) });
+    }
+    if (!remaining.length) return "";
+    return `<div class="md-gallery">${remaining.map((im) => buildImageSlotHtml(im.src, im.alt, cwd)).join("")}</div>`;
+  }
+
+  /* ==================== One-Time Persistent Shell Mount ==================== */
+  function mountShell() {
+    const app = document.getElementById("app");
+    app.innerHTML = `
+      <div class="toast" id="toastBar" data-state="closed" role="status" aria-live="polite"></div>
+
+      <div class="head">
+        <button class="title-btn" id="btnThreadsPop">
+          <span class="title-text" id="headTitleText">New chat</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--fg-muted)"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="head-right">
+          <button class="icon-btn" id="btnNew" title="New chat">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+          <button class="icon-btn" id="btnQuotaView" title="Quota">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="20" x2="20" y2="20"/><line x1="7" y1="16" x2="7" y2="10"/><line x1="12" y1="16" x2="12" y2="6"/><line x1="17" y1="16" x2="17" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Persistent Threads Popover -->
+      <div class="popover threads-pop auto-scroll" id="popThreads" data-popover="threads" data-state="closed">
+        <button class="pop-item" id="popNewChat"><span>+ New chat</span></button>
+        <div id="threadsPinnedSection" hidden>
+          <div class="pop-title">Pinned</div>
+          <div id="threadsPinnedItems"></div>
+        </div>
+        <div class="pop-title">Recents</div>
+        <div id="threadsListItems"></div>
+      </div>
+
+      <!-- View 1: Chat -->
+      <div class="view-pane" id="viewChat" data-active="true" data-new-chat="true">
+        <div class="feed-edge-fade" aria-hidden="true"></div>
+        <div class="feed" id="msgFeed">
+          <div class="load-more-wrap" id="loadMoreWrap" hidden>
+            <button class="load-more-btn" id="btnLoadEarlier">Load earlier</button>
+          </div>
+          <div class="loading-thread-msg" id="loadingThreadMsg" hidden>Loading thread...</div>
+          <div class="empty" id="emptyMsg">
+            <div class="codex-hero-stack">
+              <div class="codex-hero-icon" id="heroCloudIcon" role="presentation">${SVG_CLOUD_HERO}</div>
+              <div class="codex-hero-heading" id="heroHeading">What should we build?</div>
+            </div>
+          </div>
+          <div class="msg-list" id="msgList"></div>
+          <div class="live-turn-mount" id="liveTurnMount" hidden>
+            <div class="turn-assistant">
+              <div class="worked-btn"><span class="working-dot"></span><span id="liveElapsedText">Working · 1s</span></div>
+              <div class="trace-box" id="liveProgressBox" hidden></div>
+              <div class="prose" id="liveStreamProse" hidden></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer-dock" id="composerDock">
+          <!-- Unified 260px Morphing Model Stepper <-> Model List -->
+          <div class="popover model-morph-pop" id="popModel" data-popover="model" data-state="closed" data-view="stepper">
+            <div class="speed-tip" id="speedTip" data-state="closed">
+              <div class="speed-tip-title">1.5x speed</div>
+              <div class="speed-tip-sub">More usage</div>
+            </div>
+            <div class="morph-viewport" id="modelMorphViewport">
+              <div class="morph-view view-stepper" id="viewStepper">
+                <div class="step-head">
+                  <button class="fast-btn" id="btnSpeedToggle" aria-label="Toggle 1.5x speed">
+                    ${SVG_BOLT_OUTLINE_16}
+                    ${SVG_BOLT_FILL_16}
+                  </button>
+                  <div class="step-center">
+                    <div class="step-effort-title" id="stepEffortTitle">High</div>
+                    <button class="step-model-sub" id="btnOpenML">
+                      <span id="stepModelLabel">Codex</span>
+                      ${SVG_CHEV_RIGHT_12}
+                    </button>
+                  </div>
+                  <button class="icon-btn" id="btnRModel" title="Reset" style="width:26px;height:26px">
+                    ${SVG_RESET_16}
+                  </button>
+                </div>
+                <div class="usage-reminder-wrap" id="usageReminderWrap" data-visible="false" aria-hidden="true">
+                  <div class="usage-reminder-inner">
+                    <div class="usage-reminder">Consumes usage faster</div>
+                  </div>
+                </div>
+                <div class="slider-container" id="effortSlider" data-dragging="false" data-pointer-down="false" data-thumb-hovered="false">
+                  <div class="slider-track-bg"></div>
+                  <div class="slider-visuals" id="sliderVisuals">
+                    <div class="slider-track-clip">
+                      <div class="slider-range-gpu" id="sliderRange" data-has-fill="true" data-highlighted="false" data-speed-on="false">
+                        <div class="slider-field-counter">
+                          <div class="effort-gradient" id="effortGradient"></div>
+                          <div class="speed-dots" id="speedDots" data-visible="false" data-speed="float">
+                            <div class="far"></div>
+                            <div class="middle"></div>
+                            <div class="near"></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="slider-thumb-rail" id="sliderThumbRail">
+                      <div class="slider-thumb" id="sliderThumb"></div>
+                    </div>
+                  </div>
+                  <div class="slider-ticks-layer" id="sliderTicksLayer" data-highlighted="false" data-fast-mode="false"></div>
+                </div>
+              </div>
+              <div class="morph-view view-model-list auto-scroll" id="viewModelList">
+                <button class="pop-item" id="btnBackStep" style="color:var(--fg-muted);font-size:var(--text-xs)"><span>‹ Back</span></button>
+                <div id="modelListItems"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Work in Environment Popover -->
+          <div class="popover combo-pop" id="popWorkIn" data-popover="workin" data-state="closed">
+            <div class="combo-search">
+              ${SVG_SEARCH_16}
+              <input type="text" id="inpWorkInSearch" placeholder="Work in" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="combo-sep"></div>
+            <div class="combo-list" id="workInList"></div>
+          </div>
+
+          <!-- Search projects Popover -->
+          <div class="popover combo-pop" id="popProjects" data-popover="projects" data-state="closed">
+            <div class="combo-search">
+              ${SVG_SEARCH_16}
+              <input type="text" id="inpProjectSearch" placeholder="Search projects" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="combo-sep"></div>
+            <div class="combo-list auto-scroll" id="projectListItems"></div>
+            <div class="combo-sep"></div>
+            <button class="combo-item secondary" id="btnNewProject">
+              <span class="combo-item-l">${SVG_PLUS_16}<span class="combo-item-text">New project</span></span>
+            </button>
+            <button class="combo-item" id="btnClearProject">
+              <span class="combo-item-l">${SVG_CLOSE_16}<span class="combo-item-text">Don&#39;t work in a project</span></span>
+            </button>
+          </div>
+
+          <!-- Sandbox & Access Mode Popover -->
+          <div class="popover mode-pop" id="popMode" data-popover="mode" data-state="closed">
+            <div class="pop-title">Sandbox &amp; access mode</div>
+            <button class="appr-row" data-pick-approval="ask">
+              <div><div class="appr-title">Read-only</div><div class="appr-sub">Read files and browse web without modifying local files</div></div>
+              <span class="appr-check">✓</span>
+            </button>
+            <button class="appr-row selected" data-pick-approval="auto">
+              <div><div class="appr-title">Workspace write</div><div class="appr-sub">Edit files inside the active workspace directory</div></div>
+              <span class="appr-check">✓</span>
+            </button>
+            <button class="appr-row warn-row" data-pick-approval="full">
+              <div><div class="appr-title">Full access</div><div class="appr-sub">Unrestricted local file and network access</div></div>
+              <span class="appr-check" style="color:var(--warn-orange)">✓</span>
+            </button>
+          </div>
+
+          <!-- + Add Popover -->
+          <div class="popover add-pop" id="popAdd" data-popover="add" data-state="closed">
+            <div class="pop-title">Add</div>
+            <button class="pop-item" id="addFilesCwd"><span>Files and folders</span><span class="kbd-hint">⌘U</span></button>
+            <button class="pop-item" id="addPlan"><span>Plan · Use the Plan skill</span></button>
+            <button class="pop-item" id="addReview"><span>Code Review · Git diff</span></button>
+          </div>
+
+          <!-- Collapsible CWD Bar -->
+          <div class="collapse-body" id="cwdBarWrap" data-open="false">
+            <div class="collapse-inner">
+              <div class="cwd-bar">
+                <span class="muted">cwd</span>
+                <input type="text" id="inpCwd" placeholder="Workspace directory path (optional)" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Top Utility Rail (New chat only) -->
+          <div class="composer-rail-wrap" id="composerRailWrap" data-open="true">
+            <div class="composer-rail-collapse-inner">
+              <div class="composer-rail" id="composerRail" data-composer-utility-rail="true">
+                <div class="composer-rail-row">
+                  <button type="button" class="rail-btn" id="btnWorkIn">
+                    ${SVG_LAPTOP_16}
+                    <span class="rail-btn-label">This computer</span>
+                  </button>
+                  <button type="button" class="rail-btn muted-label" id="btnProjectPick">
+                    ${SVG_FOLDER_16}
+                    <span class="rail-btn-label" id="railProjectLabel">Project</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Composer Box with Pixel-Aligned Ghost-Text Overlay -->
+          <div class="composer-box" id="composerBox">
+            <div class="composer-input-wrap" id="composerInputWrap">
+              <div class="ghost-layer" id="ghostLayer" aria-hidden="true"><span class="ghost-text" id="ghostText"></span><span class="ghost-tab-kbd" id="ghostTabBtn" title="Press Tab to accept">Tab</span></div>
+              <textarea id="chatInput" rows="1" placeholder="Do anything"></textarea>
+            </div>
+            <div class="comp-foot">
+              <div class="comp-group">
+                <button class="plus-btn" id="btnAddPop" title="Add">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <button class="comp-text-btn" id="btnModePop">Workspace write</button>
+              </div>
+              <div class="comp-group">
+                <div class="ctx-wrap" id="ctxWrap">
+                  <button class="ctx-btn" id="btnCtxRing" aria-label="Context window">
+                    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+                      <circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width="2" opacity="0.16" />
+                      <circle id="ctxRingArc" cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" pathLength="100" stroke-dasharray="100"
+                        stroke-dashoffset="100" transform="rotate(-90 6 6)"
+                        style="transition:stroke-dashoffset 140ms ease-out" />
+                    </svg>
+                  </button>
+                  <div class="ctx-tip" id="ctxTip" data-state="closed">
+                    <div class="ctx-tip-muted">Context window:</div>
+                    <div class="ctx-tip-strong" id="ctxTipStatus">0% used (100% left)</div>
+                    <div class="ctx-tip-strong" id="ctxTipTokens">0 / 258k tokens used</div>
+                  </div>
+                </div>
+                <button class="comp-text-btn" id="btnModelPop">
+                  <svg class="model-bolt" id="modelPillBolt" viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="0.9" stroke-linejoin="round" hidden><polygon points="9 1.5 3.5 9 8 9 7 14.5 12.5 7 8 7 9 1.5"/></svg>
+                  <span id="modelPillName" style="color:var(--fg)">Codex</span>
+                  <span class="model-effort-viewport" id="modelEffortViewport">
+                    <span class="model-effort-layers" id="modelEffortLayers">
+                      <span class="model-effort-item" data-active="true" data-effort="high">High</span>
+                    </span>
+                  </span>
+                </button>
+                <button class="send-circle dim" id="btnSendStop" disabled data-mode="send" title="Send">
+                  <svg class="ico-send" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="6 11 12 5 18 11"/></svg>
+                  <svg class="ico-stop" width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- View 2: Quota -->
+      <div class="view-pane" id="viewQuota" data-active="false">
+        <div class="feed" id="quotaFeed"></div>
+      </div>
+
+      <!-- Persistent Lightbox -->
+      <div class="lightbox-overlay" id="lightboxOverlay" data-state="closed">
+        <button class="lightbox-close" id="btnLbClose">×</button>
+        <button class="lightbox-nav prev" id="btnLbPrev" hidden>‹</button>
+        <img class="lightbox-img" id="lbImg" src="" alt="" />
+        <button class="lightbox-nav next" id="btnLbNext" hidden>›</button>
+        <div class="lightbox-bar">
+          <span id="lbTitle"></span>
+          <span class="muted" id="lbCounter" hidden></span>
+        </div>
+      </div>
+    `;
+
+    const ids = [
+      "toastBar", "btnThreadsPop", "headTitleText", "btnNew", "btnQuotaView",
+      "popThreads", "popNewChat", "threadsPinnedSection", "threadsPinnedItems", "threadsListItems",
+      "viewChat", "msgFeed", "loadMoreWrap", "btnLoadEarlier", "loadingThreadMsg", "emptyMsg", "heroCloudIcon", "heroHeading", "msgList",
+      "liveTurnMount", "liveElapsedText", "liveProgressBox", "liveStreamProse",
+      "composerDock", "composerRailWrap", "composerRail", "btnWorkIn", "btnProjectPick", "railProjectLabel",
+      "popWorkIn", "inpWorkInSearch", "workInList", "popProjects", "inpProjectSearch", "projectListItems", "btnNewProject", "btnClearProject",
+      "popModel", "speedTip", "modelMorphViewport", "viewStepper", "viewModelList",
+      "btnSpeedToggle", "stepEffortTitle", "btnOpenML", "stepModelLabel", "btnRModel",
+      "usageReminderWrap", "effortSlider", "sliderVisuals", "sliderRange", "effortGradient", "speedDots", "sliderTicksLayer", "sliderThumbRail", "sliderThumb", "btnBackStep", "modelListItems",
+      "popMode", "popAdd", "addFilesCwd", "addPlan", "addReview",
+      "cwdBarWrap", "inpCwd",
+      "composerBox", "composerInputWrap", "ghostLayer", "ghostText", "ghostTabBtn", "chatInput",
+      "btnAddPop", "btnModePop", "ctxWrap", "btnCtxRing", "ctxRingArc", "ctxTip", "ctxTipStatus", "ctxTipTokens",
+      "btnModelPop", "modelPillBolt", "modelPillName", "modelEffortViewport", "modelEffortLayers", "btnSendStop",
+      "viewQuota", "quotaFeed",
+      "lightboxOverlay", "btnLbClose", "btnLbPrev", "lbImg", "btnLbNext", "lbTitle", "lbCounter",
+    ];
+    for (const id of ids) dom[id] = document.getElementById(id);
+
+    sliderSpring = createCodexSliderSpring((r) => {
+      sliderCurrentRatio = r;
+      applySliderRatioToDom(r);
+    });
+
+    attachAutoScrollFade(dom.msgFeed);
+    attachAutoScrollFade(dom.quotaFeed);
+    attachAutoScrollFade(dom.popThreads);
+    attachAutoScrollFade(dom.viewModelList);
+    attachAutoScrollFade(dom.projectListItems);
+
+    bindPersistentEvents();
+    patchAllInitial();
+  }
+
+  /* ==================== Popover & Tooltip Controllers ==================== */
+  function getPopEl(name) {
+    if (name === "threads") return dom.popThreads;
+    if (name === "model") return dom.popModel;
+    if (name === "mode") return dom.popMode;
+    if (name === "add") return dom.popAdd;
+    if (name === "workin") return dom.popWorkIn;
+    if (name === "projects") return dom.popProjects;
+    return null;
+  }
+
+  function syncTriggers() {
+    dom.btnModelPop.classList.toggle("pill-on", openPop === "model");
+    dom.btnModePop.classList.toggle("pill-on", openPop === "mode");
+    dom.btnAddPop.classList.toggle("pill-on", openPop === "add");
+    dom.btnWorkIn.classList.toggle("pill-on", openPop === "workin");
+    dom.btnProjectPick.classList.toggle("pill-on", openPop === "projects");
+    dom.btnCtxRing.classList.toggle("pill-on", ctxPinned);
+  }
+
+  function positionComboPop(popEl, anchorEl) {
+    if (!popEl || !anchorEl || !dom.composerDock) return;
+    const dockR = dom.composerDock.getBoundingClientRect();
+    const anchR = anchorEl.getBoundingClientRect();
+    const popW = Math.min(264, window.innerWidth - 24);
+    const relLeft = Math.max(12, Math.min(Math.max(12, dockR.width - popW - 12), Math.round(anchR.left - dockR.left)));
+    const relBottom = Math.max(8, Math.round(dockR.bottom - anchR.top + 8));
+    popEl.style.left = relLeft + "px";
+    popEl.style.bottom = relBottom + "px";
+    popEl.style.right = "auto";
+    popEl.style.top = "auto";
+  }
+
+  function setModelSubView(nextView, animate = true) {
+    const prevView = modelSubView;
+    modelSubView = nextView;
+    if (nextView === "model-list") patchModelListItems();
+    else patchStepperControls(false);
+
+    const vp = dom.modelMorphViewport;
+    const fromEl = prevView === "stepper" ? dom.viewStepper : dom.viewModelList;
+    const toEl = nextView === "stepper" ? dom.viewStepper : dom.viewModelList;
+    if (nextView !== "stepper") hideSpeedTip();
+
+    if (!animate || prevView === nextView || dom.popModel.dataset.state === "closed") {
+      dom.popModel.dataset.view = nextView;
+      vp.classList.remove("morphing");
+      vp.style.height = "";
+      return;
+    }
+
+    const startH = fromEl.offsetHeight;
+    vp.classList.add("morphing");
+    vp.style.height = startH + "px";
+    void vp.offsetHeight;
+    dom.popModel.dataset.view = nextView;
+    const targetH = Math.min(290, toEl.scrollHeight || toEl.offsetHeight);
+    requestAnimationFrame(() => { vp.style.height = targetH + "px"; });
+
+    const oldTimer = animTimers.get(vp);
+    if (oldTimer) clearTimeout(oldTimer);
+    animTimers.set(vp, setTimeout(() => {
+      animTimers.delete(vp);
+      vp.classList.remove("morphing");
+      vp.style.height = "";
+    }, 340));
+  }
+
+  function openNamedPop(name) {
+    if (openPop && openPop !== name) closeEl(getPopEl(openPop), 105);
+    if (ctxPinned) { ctxPinned = false; closeEl(dom.ctxTip, 105); }
+    openPop = name;
+    if (name === "model") {
+      modelSubView = "stepper";
+      dom.popModel.dataset.view = "stepper";
+      dom.modelMorphViewport.classList.remove("morphing");
+      dom.modelMorphViewport.style.height = "";
+      patchStepperControls(false, null, true);
+    } else if (name === "threads") {
+      patchThreadsPopover();
+    } else if (name === "mode") {
+      patchApprovalPopover();
+    } else if (name === "workin") {
+      workInSearchQuery = "";
+      dom.inpWorkInSearch.value = "";
+      patchWorkInPopover();
+      positionComboPop(dom.popWorkIn, dom.btnWorkIn);
+      requestAnimationFrame(() => dom.inpWorkInSearch.focus());
+    } else if (name === "projects") {
+      projectSearchQuery = "";
+      dom.inpProjectSearch.value = "";
+      patchProjectsPopover();
+      positionComboPop(dom.popProjects, dom.btnProjectPick);
+      requestAnimationFrame(() => dom.inpProjectSearch.focus());
+    }
+    openEl(getPopEl(name));
+    if (name === "model") requestAnimationFrame(() => applySliderRatioToDom(sliderCurrentRatio));
+    syncTriggers();
+  }
+
+  function closeAllPops() {
+    if (openPop) { closeEl(getPopEl(openPop), 105); openPop = ""; }
+    hideSpeedTip();
+    if (ctxPinned) { ctxPinned = false; closeEl(dom.ctxTip, 105); }
+    syncTriggers();
+  }
+
+  function togglePop(name) {
+    if (openPop === name) closeAllPops();
+    else openNamedPop(name);
+  }
+
+  function showCtxTip(immediate = false) {
+    if (ctxHoverTimer) { clearTimeout(ctxHoverTimer); ctxHoverTimer = null; }
+    const delay = immediate || (Date.now() - lastTooltipClosedAt < 300) ? 0 : 150;
+    if (delay === 0) openEl(dom.ctxTip);
+    else ctxHoverTimer = setTimeout(() => { ctxHoverTimer = null; openEl(dom.ctxTip); }, delay);
+  }
+
+  function hideCtxTip() {
+    if (ctxHoverTimer) { clearTimeout(ctxHoverTimer); ctxHoverTimer = null; }
+    if (ctxPinned) return;
+    if (dom.ctxTip.dataset.state === "open" || dom.ctxTip.dataset.state === "opening") lastTooltipClosedAt = Date.now();
+    closeEl(dom.ctxTip, 105);
+  }
+
+  function showSpeedTip(immediate = false) {
+    if (speedHoverTimer) { clearTimeout(speedHoverTimer); speedHoverTimer = null; }
+    const delay = immediate || (Date.now() - lastTooltipClosedAt < 300) ? 0 : 150;
+    if (delay === 0) openEl(dom.speedTip);
+    else speedHoverTimer = setTimeout(() => { speedHoverTimer = null; openEl(dom.speedTip); }, delay);
+  }
+
+  function hideSpeedTip() {
+    if (speedHoverTimer) { clearTimeout(speedHoverTimer); speedHoverTimer = null; }
+    if (speedPinTimer) { clearTimeout(speedPinTimer); speedPinTimer = null; }
+    if (dom.speedTip && (dom.speedTip.dataset.state === "open" || dom.speedTip.dataset.state === "opening")) lastTooltipClosedAt = Date.now();
+    closeEl(dom.speedTip, 105);
+  }
+
+  /* ==================== Local Incremental Patchers ==================== */
+  function patchAllInitial() {
+    patchHeader();
+    patchView();
+    patchThreadsPopover();
+    patchCwdBar();
+    patchComposerControls(false);
+    patchContextRing();
+    patchNewChatHeroAndRail();
+    patchMessagesFull(true);
+    patchLiveTurn();
+    syncGhostUi(true);
+  }
+
+  function patchNewChatHeroAndRail() {
+    const showNewChat = view === "chat" && !loadingThread && isNewChatState();
+    dom.viewChat.dataset.newChat = showNewChat ? "true" : "false";
+    dom.composerRailWrap.dataset.open = showNewChat ? "true" : "false";
+    if (!showNewChat && (openPop === "workin" || openPop === "projects")) closeAllPops();
+
+    const placeholder = (!activeThreadId && !activeMessages.length) ? "Do anything" : "Work with Codex";
+    if (dom.chatInput && dom.chatInput.placeholder !== placeholder) dom.chatInput.placeholder = placeholder;
+
+    const projName = (!isAutoTempCwd(selectedCwd) || userSelectedProject) ? projectNameFromCwd(selectedCwd) : "";
+    dom.railProjectLabel.textContent = projName || "Project";
+    dom.btnProjectPick.classList.toggle("muted-label", !projName);
+    if (projName) {
+      dom.heroHeading.innerHTML = `What should we work on in <button type="button" class="codex-hero-project-btn" id="btnHeroProject">${esc(projName)}?</button>`;
+    } else {
+      dom.heroHeading.textContent = "What should we build?";
+    }
+  }
+
+  function patchWorkInPopover() {
+    const q = workInSearchQuery.trim().toLowerCase();
+    const items = [];
+    if (!q || "this computer".includes(q) || "local".includes(q)) {
+      items.push(`
+        <button type="button" class="combo-item active" data-workin="local">
+          <span class="combo-item-l">${SVG_LAPTOP_16}<span class="combo-item-text">This computer</span></span>
+          <span class="combo-item-r">${SVG_CHECK_16}</span>
+        </button>`);
+    }
+    const note = `<div class="combo-note">Connected locally via codex app-server</div>`;
+    dom.workInList.innerHTML = items.length ? (items.join("") + note) : `<div class="combo-empty">No matching environments</div>`;
+  }
+
+  function patchProjectsPopover() {
+    const q = projectSearchQuery.trim().toLowerCase();
+    const all = getKnownProjects();
+    const curClean = String(selectedCwd || "").trim().replace(/\/+$/, "");
+    const filtered = q
+      ? all.filter((p) => p.name.toLowerCase().includes(q) || p.cwd.toLowerCase().includes(q))
+      : all;
+    dom.projectListItems.innerHTML = filtered.length
+      ? filtered.map((p) => {
+          const isAct = Boolean(curClean && p.cwd === curClean);
+          return `
+            <button type="button" class="combo-item ${isAct ? "active" : ""}" data-pick-project="${esc(p.cwd)}" title="${esc(p.cwd)}">
+              <span class="combo-item-l">${SVG_FOLDER_16}<span class="combo-item-text">${esc(p.name)}</span></span>
+              ${isAct ? `<span class="combo-item-r">${SVG_CHECK_16}</span>` : ""}
+            </button>`;
+        }).join("")
+      : `<div class="combo-empty">${q ? "No matching projects" : "No recent local projects"}</div>`;
+  }
+
+  function patchHeader() {
+    dom.headTitleText.textContent = view === "chat" ? activeTitle : "Codex Quota";
+    dom.btnQuotaView.classList.toggle("active", view === "quota");
+  }
+
+  function patchView() {
+    dom.viewChat.dataset.active = view === "chat" ? "true" : "false";
+    dom.viewQuota.dataset.active = view === "quota" ? "true" : "false";
+    patchHeader();
+    if (view === "quota") patchQuotaView();
+  }
+
+  function patchThreadsPopover() {
+    dom.threadsPinnedSection.hidden = !pins.length;
+    if (pins.length) {
+      dom.threadsPinnedItems.innerHTML = pins.slice(0, 10).map((p) => `
+        <button class="pop-item ${activeThreadId === p.thread_id ? "active" : ""}" data-pick-thread="${esc(p.thread_id)}" data-title="${esc(p.title || p.thread_id)}" data-cwd="${esc(p.cwd || "")}" data-scheduled="0">
+          <span>${esc(p.title || p.thread_id)}</span>
+        </button>`).join("");
+    }
+    dom.threadsListItems.innerHTML = remoteThreads.length
+      ? remoteThreads.slice(0, 20).map((t) => `
+          <button class="pop-item ${activeThreadId === t.thread_id ? "active" : ""}" data-pick-thread="${esc(t.thread_id)}" data-title="${esc(t.name || t.preview || "")}" data-cwd="${esc(t.cwd || "")}" data-scheduled="${(t.is_scheduled || t.source === "automation") ? "1" : "0"}">
+            <span>${esc(t.name || t.preview || "Untitled")}</span>
+          </button>`).join("")
+      : `<div class="muted" style="padding:4px 10px">No recent threads</div>`;
+  }
+
+  function patchCwdBar() {
+    dom.cwdBarWrap.dataset.open = showCwd ? "true" : "false";
+    if (document.activeElement !== dom.inpCwd && dom.inpCwd.value !== selectedCwd) dom.inpCwd.value = selectedCwd;
+  }
+
+  function patchContextRing() {
+    const ctxLimit = Math.max(1000, activeContextWindow || 258400);
+    const ctxUsed = Math.max(0, activeContextTokens || 0);
+    const ctxPct = Math.max(0, Math.min(100, Math.round((ctxUsed / ctxLimit) * 100)));
+    dom.ctxRingArc.setAttribute("stroke-dashoffset", (100 - ctxPct).toFixed(1));
+    if (ctxPct >= 50) {
+      dom.ctxTipStatus.className = "ctx-tip-muted";
+      dom.ctxTipStatus.textContent = `${ctxPct}% full`;
+    } else {
+      dom.ctxTipStatus.className = "ctx-tip-strong";
+      dom.ctxTipStatus.textContent = `${ctxPct}% used (${100 - ctxPct}% left)`;
+    }
+    dom.ctxTipTokens.textContent = `${fmtTok(ctxUsed)} / ${fmtTok(ctxLimit)} tokens used`;
+  }
+
+  function patchApprovalPopover() {
+    dom.popMode.querySelectorAll("[data-pick-approval]").forEach((row) => {
+      row.classList.toggle("selected", row.dataset.pickApproval === approvalPreset);
+    });
+  }
+
+  function patchModelListItems() {
+    const models = getModelOptions();
+    dom.modelListItems.innerHTML = models.map((m) => `
+      <button class="pop-item ${m.id === selectedModel ? "active" : ""}" data-pick-model="${esc(m.id)}">
+        <span>${esc(fmtModelDisplay(m.id))}</span>
+        ${m.id === selectedModel ? `<span>✓</span>` : ""}
+      </button>`).join("");
+  }
+
+  let lastEffKey = "";
+  function applySliderRatioToDom(ratio) {
+    const clamped = Math.max(0, Math.min(1, Number(ratio) || 0));
+    const posExpr = `calc(13px + (100% - 26px) * ${clamped.toFixed(5)})`;
+    const trackW = (dom.effortSlider && dom.effortSlider.clientWidth) || 236;
+    const thumbPx = 13 + Math.max(0, trackW - 26) * clamped;
+    if (dom.sliderVisuals) {
+      dom.sliderVisuals.style.setProperty("--slider-position", posExpr);
+      dom.sliderVisuals.style.setProperty("--slider-thumb-x", `${thumbPx.toFixed(2)}px`);
+    }
+    if (dom.sliderRange) dom.sliderRange.dataset.hasFill = clamped > 0.005 ? "true" : "false";
+    const efforts = getEffortOptions();
+    const speedActive = isSpeedOn();
+    if (dom.sliderTicksLayer) {
+      dom.sliderTicksLayer.querySelectorAll(".slider-tick-hit").forEach((el) => {
+        const idx = Number(el.dataset.tickIdx);
+        const tRatio = efforts.length > 1 ? idx / (efforts.length - 1) : 0;
+        el.classList.toggle("filled", tRatio < clamped - 0.02);
+        el.classList.toggle("under-speed", speedActive && tRatio <= clamped + 0.01);
+      });
+    }
+  }
+
+  function patchStepperControls(pulseBolt = false, continuousRatio = null, immediatePos = false) {
+    const efforts = getEffortOptions();
+    const effIdx = Math.max(0, efforts.indexOf(selectedEffort));
+    const targetRatio = efforts.length > 1 ? effIdx / (efforts.length - 1) : 0;
+    const speedActive = isSpeedOn();
+    const isUltra = String(selectedEffort || "").toLowerCase() === "ultra";
+
+    dom.stepEffortTitle.textContent = fmtEffortLabel(selectedEffort);
+    dom.stepEffortTitle.dataset.maximum = isUltra ? "true" : "false";
+    dom.stepModelLabel.textContent = fmtModelDisplay(selectedModel);
+    dom.usageReminderWrap.dataset.visible = isUltra ? "true" : "false";
+    dom.usageReminderWrap.setAttribute("aria-hidden", isUltra ? "false" : "true");
+
+    dom.btnSpeedToggle.classList.toggle("on", speedActive);
+    dom.btnSpeedToggle.dataset.ultra = isUltra ? "true" : "false";
+    if (pulseBolt) {
+      dom.btnSpeedToggle.classList.remove("bolt-pop");
+      void dom.btnSpeedToggle.offsetWidth;
+      dom.btnSpeedToggle.classList.add("bolt-pop");
+    }
+
+    dom.sliderRange.dataset.highlighted = isUltra ? "true" : "false";
+    dom.sliderRange.dataset.speedOn = speedActive ? "true" : "false";
+    dom.speedDots.dataset.visible = (speedActive || isUltra) ? "true" : "false";
+    dom.speedDots.dataset.speed = speedActive ? "fast" : "float";
+    dom.sliderTicksLayer.dataset.highlighted = isUltra ? "true" : "false";
+    dom.sliderTicksLayer.dataset.fastMode = speedActive ? "true" : "false";
+
+    const effKey = efforts.join("|");
+    if (effKey !== lastEffKey) {
+      lastEffKey = effKey;
+      dom.sliderTicksLayer.innerHTML = efforts.map((e, idx) => {
+        const r = efforts.length > 1 ? idx / (efforts.length - 1) : 0;
+        const lp = `calc(13px + (100% - 26px) * ${r.toFixed(5)})`;
+        return `<button class="slider-tick-hit" style="left:${lp}" data-pick-effort="${esc(e)}" data-tick-idx="${idx}" title="${esc(fmtEffortLabel(e))}"><span class="slider-tick-dot"></span></button>`;
+      }).join("");
+    }
+
+    if (sliderSpring) {
+      if (continuousRatio != null) {
+        sliderSpring.jump(continuousRatio);
+      } else if (immediatePos || dom.popModel.dataset.state === "closed") {
+        sliderSpring.jump(targetRatio);
+      } else {
+        sliderSpring.animateTo(targetRatio);
+      }
+    } else {
+      applySliderRatioToDom(continuousRatio != null ? continuousRatio : targetRatio);
+    }
+  }
+
+  function patchSendButton() {
+    const running = isRunningNow();
+    const canSend = Boolean(draftPrompt.trim()) && !sending && !running;
+    dom.btnSendStop.dataset.mode = running ? "stop" : "send";
+    if (running) {
+      dom.btnSendStop.disabled = false;
+      dom.btnSendStop.classList.remove("dim");
+      dom.btnSendStop.title = "Stop";
+    } else {
+      dom.btnSendStop.disabled = !canSend;
+      dom.btnSendStop.classList.toggle("dim", !canSend);
+      dom.btnSendStop.title = "Send";
+    }
+  }
+
+  function patchComposerControls(animateEffortSwap = true) {
+    dom.btnModePop.textContent = approvalLabel();
+    dom.btnModePop.classList.toggle("warn-on", approvalPreset === "full");
+    dom.modelPillBolt.toggleAttribute("hidden", !isSpeedOn());
+    dom.modelPillName.textContent = fmtModelDisplay(selectedModel).replace(/^GPT-/, "");
+    animateTriggerEffortSwap(
+      dom.modelEffortViewport,
+      dom.modelEffortLayers,
+      selectedEffort || "high",
+      fmtEffortLabel(selectedEffort),
+      animateEffortSwap
+    );
+    patchSendButton();
+    patchStepperControls(false, null, !animateEffortSwap);
+    patchApprovalPopover();
+  }
+
+  function resizeChatInput() {
+    const ta = dom.chatInput;
+    if (!ta) return;
+    const minH = Math.max(26, Math.ceil(parseFloat(getComputedStyle(ta).lineHeight) || 26));
+    if (!ta.value && dom.ghostLayer.classList.contains("visible")) {
+      const gh = dom.ghostLayer.scrollHeight || minH;
+      ta.style.height = Math.min(140, Math.max(minH, gh)) + "px";
+      return;
+    }
+    ta.style.height = "auto";
+    ta.style.height = Math.min(140, Math.max(minH, ta.scrollHeight)) + "px";
+  }
+
+  /* ==================== Ghost-Text Tab Autocomplete ==================== */
+  function getCurrentGhostContext() {
+    if (view !== "chat" || loadingThread || sending || isRunningNow()) return null;
+    if (activeThreadIsScheduled) return null;
+    const msgs = activeMessages || [];
+    if (!msgs.length) return null;
+    for (let i = msgs.length - 1; i >= Math.max(0, msgs.length - 4); i--) {
+      const m = msgs[i];
+      if (m.is_scheduled || /<heartbeat>[\s\S]*?<\/heartbeat>/i.test(String(m.text || ""))) return null;
+    }
+    let lastAssistant = null;
+    let lastIdx = -1;
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      if (msgs[i].role === "assistant") { lastAssistant = msgs[i]; lastIdx = i; break; }
+    }
+    if (!lastAssistant || lastAssistant.error) return null;
+    const cleaned = cleanHeartbeatText(lastAssistant.text);
+    if (cleaned.isScheduled || !cleaned.text.trim()) return null;
+    let lastUserText = "";
+    for (let i = lastIdx - 1; i >= 0; i--) {
+      if (msgs[i].role === "user") { lastUserText = String(msgs[i].text || "").trim(); break; }
+    }
+    const turnKey = `${activeThreadId || "new"}:${lastAssistant.turn_id || lastAssistant.id || lastIdx}`;
+    return {
+      thread_id: activeThreadId || undefined,
+      last_assistant_text: cleaned.text.trim(),
+      last_user_text: lastUserText || undefined,
+      cwd: selectedCwd || undefined,
+      turnKey,
+    };
+  }
+
+  function isGhostVisible() {
+    return Boolean(
+      ghostSuggestion
+      && dom.chatInput
+      && dom.chatInput.value.length === 0
+      && !imeComposing
+      && !sending
+      && !isRunningNow()
+      && ghostTurnKey
+      && ghostTurnKey !== dismissedGhostTurnKey
+      && dom.ghostLayer.classList.contains("visible")
+    );
+  }
+
+  function syncGhostUi(instant = false) {
+    if (!dom.ghostLayer) return;
+    const show = Boolean(
+      ghostSuggestion
+      && dom.chatInput.value.length === 0
+      && !imeComposing
+      && !sending
+      && !isRunningNow()
+      && ghostTurnKey
+      && ghostTurnKey !== dismissedGhostTurnKey
+    );
+    if (show) {
+      dom.ghostText.textContent = ghostSuggestion;
+      dom.ghostLayer.classList.remove("instant-hide");
+      dom.ghostLayer.classList.add("visible");
+      dom.composerInputWrap.classList.add("has-ghost");
+    } else {
+      if (instant) dom.ghostLayer.classList.add("instant-hide");
+      else dom.ghostLayer.classList.remove("instant-hide");
+      dom.ghostLayer.classList.remove("visible");
+      dom.composerInputWrap.classList.remove("has-ghost");
+    }
+    resizeChatInput();
+  }
+
+  function clearGhost(opts = {}) {
+    if (opts.cancelPending !== false) {
+      ghostRequestSeq++;
+      if (ghostCatchUpTimer) { clearTimeout(ghostCatchUpTimer); ghostCatchUpTimer = null; }
+    }
+    ghostSuggestion = "";
+    ghostTurnKey = "";
+    syncGhostUi(opts.instant !== false);
+  }
+
+  function acceptGhostSuggestion() {
+    if (!isGhostVisible()) return false;
+    const accepted = ghostSuggestion;
+    clearGhost({ cancelPending: true, instant: true });
+    draftPrompt = accepted;
+    dom.chatInput.value = accepted;
+    dom.chatInput.focus();
+    dom.chatInput.setSelectionRange(accepted.length, accepted.length);
+    resizeChatInput();
+    patchSendButton();
+    return true;
+  }
+
+  function dismissGhostSuggestion() {
+    if (!isGhostVisible()) return false;
+    dismissedGhostTurnKey = ghostTurnKey;
+    clearGhost({ cancelPending: true, instant: false });
+    return true;
+  }
+
+  function requestGhostSuggestion(mode, initialSuggestion) {
+    if (ghostCatchUpTimer) { clearTimeout(ghostCatchUpTimer); ghostCatchUpTimer = null; }
+    const ctx = getCurrentGhostContext();
+    if (!ctx || ctx.turnKey === dismissedGhostTurnKey) {
+      clearGhost({ cancelPending: true, instant: true });
+      return;
+    }
+    const initText = String(initialSuggestion || "").trim();
+    if (initText) {
+      ghostRequestSeq++;
+      ghostSuggestion = initText;
+      ghostTurnKey = ctx.turnKey;
+      syncGhostUi(false);
+      return;
+    }
+    const fire = async () => {
+      ghostCatchUpTimer = null;
+      const mySeq = ++ghostRequestSeq;
+      try {
+        const res = await sendReq("tools/call", {
+          name: "codex_app_suggest_reply",
+          arguments: {
+            thread_id: ctx.thread_id,
+            last_assistant_text: ctx.last_assistant_text,
+            last_user_text: ctx.last_user_text,
+            cwd: ctx.cwd,
+          },
+        });
+        if (mySeq !== ghostRequestSeq) return;
+        const latestCtx = getCurrentGhostContext();
+        if (!latestCtx || latestCtx.turnKey !== ctx.turnKey || latestCtx.turnKey === dismissedGhostTurnKey) return;
+        const sc = res && res.structuredContent;
+        if (sc && sc.ok && sc.suggestion && String(sc.suggestion).trim()) {
+          ghostSuggestion = String(sc.suggestion).trim();
+          ghostTurnKey = ctx.turnKey;
+          syncGhostUi(false);
+        }
+      } catch (_) {}
+    };
+    if (mode === "live") {
+      fire();
+    } else {
+      const scheduledSeq = ++ghostRequestSeq;
+      ghostCatchUpTimer = setTimeout(() => { if (scheduledSeq === ghostRequestSeq) fire(); }, 350);
+    }
+  }
+
+  /* ==================== Messages, Live Turn & Status Patchers ==================== */
+  function patchLoadMoreControl() {
+    const show = Boolean(!loadingThread && threadHasMore && threadStartTurnIndex > 0);
+    dom.loadMoreWrap.hidden = !show;
+    if (show) {
+      dom.btnLoadEarlier.disabled = loadingEarlier;
+      dom.btnLoadEarlier.textContent = loadingEarlier ? "Loading..." : `Load earlier (${threadStartTurnIndex})`;
+    }
+  }
+
+  function patchMessagesFull(scrollToBottom = false) {
+    const running = isRunningNow();
+    const canAttach = Boolean(hostCaps && hostCaps.updateModelContext);
+    const canSendMain = Boolean(hostCaps && hostCaps.message);
+
+    patchLoadMoreControl();
+
+    if (loadingThread) {
+      dom.loadingThreadMsg.hidden = false;
+      dom.emptyMsg.hidden = true;
+      dom.msgList.innerHTML = "";
+      patchNewChatHeroAndRail();
+      return;
+    }
+    dom.loadingThreadMsg.hidden = true;
+    if (!activeMessages.length && !running) {
+      if (heroExitTimer) { clearTimeout(heroExitTimer); heroExitTimer = null; }
+      dom.emptyMsg.hidden = false;
+      dom.emptyMsg.classList.remove("exiting");
+      dom.msgList.innerHTML = "";
+      patchNewChatHeroAndRail();
+      return;
+    }
+    if (!heroExitTimer) dom.emptyMsg.hidden = true;
+    patchNewChatHeroAndRail();
+
+    const scheduledTurnIds = new Set();
+    for (const m of activeMessages) {
+      if (m.role === "assistant" && /<heartbeat>[\s\S]*?<\/heartbeat>/i.test(String(m.text || "")) && m.turn_id) {
+        scheduledTurnIds.add(m.turn_id);
+      }
+    }
+
+    dom.msgList.innerHTML = activeMessages.map((m) => {
+      if (m.role === "user") {
+        const longText = (m.text || "").length > 85 || (m.text || "").split("\n").length > 2;
+        const expanded = expandedUsers.has(m.id);
+        const isSched = Boolean(m.is_scheduled || (m.turn_id && scheduledTurnIds.has(m.turn_id)));
+        const uImgs = renderExtraImages(m.images, new Set(), selectedCwd);
+        return `
+          <div class="turn-user" data-mid="${esc(m.id)}">
+            ${isSched ? `<div class="user-meta"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg><span>Sent by scheduled task</span></div>` : ""}
+            <div class="user-bubble">
+              ${uImgs}
+              <div class="user-text ${longText && !expanded ? "clamped" : ""}">${esc(m.text)}</div>
+              ${longText ? `<button class="show-more-btn ${expanded ? "expanded" : ""}" data-toggle-user="${esc(m.id)}"><span class="show-more-lbl">${expanded ? "Show less" : "Show more"}</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>` : ""}
+            </div>
+            ${m.text ? `<div class="user-hover-actions"><button class="ghost-icon copy-user" data-mid="${esc(m.id)}" title="Copy">${COPY_STACK_SM_SVG}</button></div>` : ""}
+          </div>`;
+      }
+      const cleaned = cleanHeartbeatText(m.text);
+      const renderedSet = new Set();
+      const bodyHtml = cleaned.text ? renderMd(cleaned.text, { cwd: selectedCwd, renderedImages: renderedSet }) : "";
+      const extraImgs = renderExtraImages(m.images, renderedSet, selectedCwd);
+      const tOpen = expandedTraces.has(m.id);
+      const hasTrace = Boolean(m.reasoning || (m.steps && m.steps.length));
+      return `
+        <div class="turn-assistant" data-mid="${esc(m.id)}">
+          ${(m.duration_ms || hasTrace) ? `
+            <div class="worked-wrap" data-open="${tOpen ? "true" : "false"}">
+              <button class="worked-btn" data-trace="${esc(m.id)}" ${hasTrace ? "" : "disabled style='opacity:1;cursor:default'"}>
+                <span>${m.duration_ms ? `Worked for ${fmtWorked(m.duration_ms)}` : "Worked"}</span>
+                ${hasTrace ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>` : ""}
+              </button>
+              ${hasTrace ? `
+                <div class="collapse-body" data-open="${tOpen ? "true" : "false"}">
+                  <div class="collapse-inner">
+                    <div class="trace-box">
+                      ${m.reasoning ? `<div class="trace-reasoning">${esc(m.reasoning)}</div>` : ""}
+                      ${(m.steps || []).map((s) => `<div class="trace-step"><span class="trace-step-kind">${esc(s.kind || "step")}</span><span>${esc(s.label || s.command || s.query || "")}</span></div>`).join("")}
+                    </div>
+                  </div>
+                </div>` : ""}
+            </div>` : ""}
+          ${m.error ? `<div class="err-inline">${esc(m.error)}</div>` : `<div class="prose">${bodyHtml}${extraImgs}</div>`}
+          ${m.changed_files && m.changed_files.length ? `<div class="chips">${m.changed_files.slice(0, 8).map((f) => `
+            <span class="chip file-chip" data-cwd="${esc(selectedCwd || "")}" data-path="${esc(f.path)}">${esc(f.status)} ${esc(f.path)}</span>`).join("")}</div>` : ""}
+          ${cleaned.text ? `
+            <div class="action-row">
+              <button class="ghost-icon copy-msg" data-mid="${esc(m.id)}" title="Copy Markdown">${COPY_STACK_SVG}</button>
+              ${canAttach ? `<button class="ghost-btn attach-msg" data-mid="${esc(m.id)}">Attach to chat</button>` : ""}
+              ${canSendMain ? `<button class="ghost-btn send-main-msg" data-mid="${esc(m.id)}">Send to chat</button>` : ""}
+            </div>` : ""}
+        </div>`;
+    }).join("");
+
+    if (scrollToBottom && dom.msgFeed) dom.msgFeed.scrollTop = dom.msgFeed.scrollHeight;
+  }
+
+  function patchLiveTurn() {
+    const running = isRunningNow();
+    const feed = dom.msgFeed;
+    const nearBottom = !feed || (feed.scrollHeight - feed.scrollTop - feed.clientHeight < 90);
+    dom.liveTurnMount.hidden = !running;
+    patchSendButton();
+    if (!running) { lastRenderedStreamText = null; return; }
+    if (!heroExitTimer) dom.emptyMsg.hidden = true;
+    patchNewChatHeroAndRail();
+    dom.liveElapsedText.textContent = `Working · ${fmtWorked(activeJob.elapsed_ms)}`;
+    const note = activeJob.progress_note && activeJob.progress_note !== "starting" ? activeJob.progress_note : "";
+    dom.liveProgressBox.hidden = !note;
+    if (note) dom.liveProgressBox.textContent = note;
+
+    const raw = activeJob.streaming_text || "";
+    if (raw !== lastRenderedStreamText) {
+      lastRenderedStreamText = raw;
+      if (raw) {
+        dom.liveStreamProse.hidden = false;
+        dom.liveStreamProse.innerHTML = renderMd(cleanHeartbeatText(raw).text, { cwd: selectedCwd, renderedImages: new Set() });
+      } else {
+        dom.liveStreamProse.hidden = true;
+        dom.liveStreamProse.innerHTML = "";
+      }
+    }
+    if (nearBottom && feed) feed.scrollTop = feed.scrollHeight;
+  }
+
+  function patchQuotaView() {
+    const q1 = quota && quota.primary;
+    const q2 = quota && quota.secondary;
+    const planType = (quota && quota.plan_type) || (modelsData && modelsData.account && modelsData.account.plan_type) || "Local";
+    const acctType = (modelsData && modelsData.account && modelsData.account.type) || (quota && quota.mode) || "chatgpt";
+    const runningJobs = activeJobs.filter((j) => j && (j.status === "running" || j.status === "cancelling"));
+    const barCls = (rem) => rem <= 15 ? "err" : rem <= 35 ? "warn" : "";
+    const winBlock = (win, fb) => {
+      if (!win) {
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="muted">${esc(fb)}</span>
+            <b style="font-size:var(--text-sm)">-</b>
+          </div>`;
+      }
+      const rem = clampPct(win.remaining_percent);
+      const used = clampPct(win.used_percent);
+      const rst = fmtResetTime(win.resets_at);
+      return `
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="muted">${esc(winLabel(win, fb, false))}</span>
+            <b style="font-size:var(--text-sm);color:var(--fg-strong)">${rem}%</b>
+          </div>
+          <div class="bar-bg"><div class="bar-fill ${barCls(rem)}" style="width:${rem}%"></div></div>
+          <div class="muted" style="margin-top:4px">Used ${used}%${rst ? ` · Resets ${esc(rst)}` : ""}</div>
+        </div>`;
+    };
+    dom.quotaFeed.innerHTML = `
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div>
+            <b style="font-size:15px;color:var(--fg-strong)">Codex · ${esc(planType)}</b>
+            <div class="muted">${esc(acctType)} · ${esc(defaults.sandbox_mode || selectedSandbox)}</div>
+          </div>
+          <button class="btn-flat" id="btnRefreshQuota">Refresh</button>
+        </div>
+      </div>
+      <div class="panel">
+        ${winBlock(q1, "5-hour limit")}
+        ${q2 ? `<div style="border-top:0.5px solid var(--border-light);padding-top:9px">${winBlock(q2, "Weekly limit")}</div>` : ""}
+      </div>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="muted">Default Model</span>
+          <span style="font-size:var(--text-xs);color:var(--fg-strong)">${esc(fmtModelDisplay(defaults.model || selectedModel))} · ${esc(fmtEffortLabel(defaults.reasoning_effort || selectedEffort))}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="muted">Active Tasks</span>
+          <span class="muted">${runningJobs.length ? `${runningJobs.length} running` : "Idle"}</span>
+        </div>
+      </div>`;
+  }
+
+  /* ==================== Persistent Lightbox ==================== */
+  function patchLightboxContent(animateSwap = false) {
+    if (!lightboxState || !lightboxState.items.length) return;
+    const cur = lightboxState.items[lightboxState.index] || lightboxState.items[0];
+    const multi = lightboxState.items.length > 1;
+    dom.btnLbPrev.hidden = !multi;
+    dom.btnLbNext.hidden = !multi;
+    dom.lbTitle.textContent = cur.alt || baseFileName(cur.path || "Image");
+    dom.lbCounter.hidden = !multi;
+    if (multi) dom.lbCounter.textContent = `${lightboxState.index + 1}/${lightboxState.items.length}`;
+    if (animateSwap) {
+      dom.lbImg.classList.add("switching");
+      setTimeout(() => {
+        dom.lbImg.src = cur.src;
+        dom.lbImg.alt = cur.alt || "";
+        requestAnimationFrame(() => dom.lbImg.classList.remove("switching"));
+      }, 75);
+    } else {
+      dom.lbImg.src = cur.src;
+      dom.lbImg.alt = cur.alt || "";
+    }
+  }
+  function openLightbox(items, idx) {
+    closeAllPops();
+    lightboxState = { items, index: Math.max(0, Math.min(items.length - 1, idx || 0)) };
+    patchLightboxContent(false);
+    openEl(dom.lightboxOverlay);
+  }
+  function stepLightbox(d) {
+    if (!lightboxState || lightboxState.items.length <= 1) return;
+    lightboxState.index = (lightboxState.index + d + lightboxState.items.length) % lightboxState.items.length;
+    patchLightboxContent(true);
+  }
+  function closeLightbox() {
+    if (!lightboxState) return;
+    lightboxState = null;
+    closeEl(dom.lightboxOverlay, 130);
+  }
+
+  async function openExternalUrl(url) {
+    if (!url || !PROTO_RE.test(url)) return;
+    try { await sendReq("ui/open-link", { url }); } catch (_) { showToast("Could not open external link"); }
+  }
+
+  async function openLocalPath(path, cwdOverride) {
+    const clean = String(path || "").trim().replace(/^<|>$/g, "");
+    if (!clean) return;
     try {
-      const res = await sendReq("tools/call", { name: "codex_get_telemetry", arguments: { limit: 10 } });
-      if (res && res.structuredContent) { snapshot = res.structuredContent; render(); }
-      if (withQuota) {
-        const qr = await sendReq("tools/call", { name: "codex_app_quota", arguments: { force: false } });
-        if (qr && qr.structuredContent && snapshot) { snapshot.quota = qr.structuredContent; render(); }
+      const res = await sendReq("com.google.antigravity/toggle-aux-pane", {
+        tabType: "fileView",
+        uri: toFileUri(cwdOverride || selectedCwd || "", clean),
+      });
+      if (res && res.isError) throw new Error("err");
+    } catch (_) {
+      if (IMG_EXT_RE.test(clean)) {
+        const entry = queueLocalImage(clean, cwdOverride || selectedCwd);
+        if (entry && entry.status === "ok" && typeof entry.data_uri === "string" && SAFE_DATA_IMG_RE.test(entry.data_uri)) {
+          openLightbox([{ src: entry.data_uri, alt: baseFileName(clean), path: clean }], 0);
+          return;
+        }
+      }
+      if (navigator.clipboard) navigator.clipboard.writeText(clean).then(() => showToast(`Copied: ${baseFileName(clean)}`)).catch(() => {});
+    }
+  }
+
+  /* ==================== Bind Persistent Events ONCE ==================== */
+  function bindPersistentEvents() {
+    document.addEventListener("pointerdown", (e) => {
+      if (!openPop && !ctxPinned) return;
+      const t = e.target;
+      if (t && t.closest && (
+        t.closest("[data-popover]")
+        || t.closest("#btnModelPop")
+        || t.closest("#btnModePop")
+        || t.closest("#btnAddPop")
+        || t.closest("#btnCtxRing")
+        || t.closest("#btnThreadsPop")
+        || t.closest("#btnWorkIn")
+        || t.closest("#btnProjectPick")
+        || t.closest("#btnHeroProject")
+      )) return;
+      closeAllPops();
+    });
+
+    window.addEventListener("resize", () => {
+      if (openPop === "workin") positionComboPop(dom.popWorkIn, dom.btnWorkIn);
+      else if (openPop === "projects") positionComboPop(dom.popProjects, dom.btnProjectPick);
+    }, { passive: true });
+
+    document.addEventListener("keydown", (e) => {
+      if (lightboxState) {
+        if (e.key === "Escape") { e.preventDefault(); closeLightbox(); return; }
+        if (e.key === "ArrowLeft") { e.preventDefault(); stepLightbox(-1); return; }
+        if (e.key === "ArrowRight") { e.preventDefault(); stepLightbox(1); return; }
+      }
+      if (e.key === "Escape") {
+        if (openPop || ctxPinned) { e.preventDefault(); closeAllPops(); return; }
+        if (isGhostVisible()) { e.preventDefault(); dismissGhostSuggestion(); return; }
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "u") {
+        e.preventDefault();
+        showCwd = true;
+        closeAllPops();
+        patchCwdBar();
+        requestAnimationFrame(() => dom.inpCwd.focus());
+      }
+    });
+
+    dom.btnThreadsPop.onclick = (e) => { e.stopPropagation(); togglePop("threads"); };
+    const resetNew = () => {
+      stopPoll();
+      view = "chat"; activeThreadId = "";
+      activeTitle = "New chat"; activeMessages = []; activeJob = null;
+      threadHasMore = false; threadStartTurnIndex = 0; activeContextTokens = 0; activeThreadIsScheduled = false;
+      userTouchedSandbox = false;
+      applySandboxMode(defaults.sandbox_mode || "workspace-write");
+      maybeAutoPickDefaultProject();
+      dismissedGhostTurnKey = "";
+      clearGhost({ cancelPending: true, instant: true });
+      closeAllPops();
+      patchView();
+      patchComposerControls(false);
+      patchContextRing();
+      patchMessagesFull(true);
+      patchLiveTurn();
+      dom.chatInput.focus();
+    };
+    dom.btnNew.onclick = resetNew;
+    dom.popNewChat.onclick = resetNew;
+    dom.btnQuotaView.onclick = () => {
+      view = view === "quota" ? "chat" : "quota";
+      closeAllPops();
+      patchView();
+      if (view === "quota") refreshQuota(false);
+    };
+
+    // Hero cloud spring spin + dotted project trigger + Utility rail comboboxes
+    dom.heroCloudIcon.addEventListener("pointerup", (e) => {
+      if (e.button !== 0) return;
+      heroSpinCount++;
+      const prevDeg = (heroSpinCount - 1) * -360;
+      const nextDeg = heroSpinCount * -360;
+      if (typeof dom.heroCloudIcon.animate === "function") {
+        dom.heroCloudIcon.animate(
+          [
+            { transform: `rotate(${prevDeg}deg) scale(1)` },
+            { transform: `rotate(${prevDeg - 210}deg) scale(1.18)`, offset: 0.42 },
+            { transform: `rotate(${nextDeg}deg) scale(1)` },
+          ],
+          { duration: 550, easing: "cubic-bezier(0.22, 1.25, 0.36, 1)", fill: "forwards" }
+        );
+      }
+    });
+    dom.heroHeading.addEventListener("click", (e) => {
+      if (!e.target.closest("#btnHeroProject")) return;
+      e.stopPropagation();
+      togglePop("projects");
+    });
+    dom.btnWorkIn.onclick = (e) => { e.stopPropagation(); togglePop("workin"); };
+    dom.btnProjectPick.onclick = (e) => { e.stopPropagation(); togglePop("projects"); };
+    dom.inpWorkInSearch.oninput = () => { workInSearchQuery = dom.inpWorkInSearch.value; patchWorkInPopover(); };
+    dom.workInList.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-workin]");
+      if (!btn) return;
+      e.stopPropagation();
+      closeAllPops();
+    });
+    dom.inpProjectSearch.oninput = () => { projectSearchQuery = dom.inpProjectSearch.value; patchProjectsPopover(); };
+    dom.projectListItems.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pick-project]");
+      if (!btn) return;
+      e.stopPropagation();
+      selectedCwd = btn.dataset.pickProject || "";
+      userSelectedProject = true;
+      userClearedProject = false;
+      patchCwdBar();
+      patchNewChatHeroAndRail();
+      closeAllPops();
+    });
+    dom.btnNewProject.onclick = (e) => {
+      e.stopPropagation();
+      showCwd = true;
+      patchCwdBar();
+      closeAllPops();
+      requestAnimationFrame(() => dom.inpCwd.focus());
+    };
+    dom.btnClearProject.onclick = (e) => {
+      e.stopPropagation();
+      selectedCwd = "";
+      userClearedProject = true;
+      userSelectedProject = false;
+      patchCwdBar();
+      patchNewChatHeroAndRail();
+      closeAllPops();
+    };
+
+    dom.popThreads.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pick-thread]");
+      if (!btn) return;
+      openRemoteThread(btn.dataset.pickThread, btn.dataset.title || "", btn.dataset.cwd || "", btn.dataset.scheduled === "1");
+    });
+
+    dom.btnLoadEarlier.onclick = loadEarlierTurns;
+
+    // Delegated chat stream interactions
+    const handleStreamClick = async (e) => {
+      const ext = e.target.closest(".ext-link");
+      if (ext) { e.preventDefault(); e.stopPropagation(); openExternalUrl(ext.dataset.extUrl || ""); return; }
+      const loc = e.target.closest(".local-link");
+      if (loc) { e.preventDefault(); e.stopPropagation(); openLocalPath(loc.dataset.localPath || ""); return; }
+      const chip = e.target.closest(".file-chip");
+      if (chip) { openLocalPath(chip.dataset.path || "", chip.dataset.cwd || selectedCwd); return; }
+
+      const img = e.target.closest(".md-img");
+      if (img) {
+        e.stopPropagation();
+        const box = img.closest(".turn-assistant, .turn-user") || dom.msgList;
+        const imgs = Array.from(box.querySelectorAll(".md-img")).filter((x) => x.dataset.lbSrc);
+        const items = imgs.map((x) => ({ src: x.dataset.lbSrc, alt: x.dataset.lbAlt || x.alt || "", path: x.dataset.lbPath || "" }));
+        if (items.length) openLightbox(items, Math.max(0, imgs.indexOf(img)));
+        return;
+      }
+
+      const togUser = e.target.closest("[data-toggle-user]");
+      if (togUser) {
+        const id = togUser.dataset.toggleUser;
+        const nowOpen = !expandedUsers.has(id);
+        if (nowOpen) expandedUsers.add(id); else expandedUsers.delete(id);
+        const bubble = togUser.closest(".user-bubble");
+        const txt = bubble && bubble.querySelector(".user-text");
+        if (txt) txt.classList.toggle("clamped", !nowOpen);
+        togUser.classList.toggle("expanded", nowOpen);
+        const lbl = togUser.querySelector(".show-more-lbl");
+        if (lbl) lbl.textContent = nowOpen ? "Show less" : "Show more";
+        return;
+      }
+
+      const togTrace = e.target.closest("[data-trace]");
+      if (togTrace && !togTrace.disabled) {
+        const id = togTrace.dataset.trace;
+        const nowOpen = !expandedTraces.has(id);
+        if (nowOpen) expandedTraces.add(id); else expandedTraces.delete(id);
+        const wrap = togTrace.closest(".worked-wrap");
+        if (wrap) {
+          wrap.dataset.open = nowOpen ? "true" : "false";
+          const body = wrap.querySelector(".collapse-body");
+          if (body) body.dataset.open = nowOpen ? "true" : "false";
+        }
+        return;
+      }
+
+      const copyCode = e.target.closest(".copy-code-btn");
+      if (copyCode) { copyToClipboard(copyCode.dataset.code || "", copyCode, copyCode.querySelector(".copy-code-lbl")); return; }
+      const copyMsg = e.target.closest(".copy-msg");
+      if (copyMsg) {
+        const m = activeMessages.find((x) => x.id === copyMsg.dataset.mid);
+        copyToClipboard(m ? cleanHeartbeatText(m.text).text : "", copyMsg);
+        return;
+      }
+      const copyUser = e.target.closest(".copy-user");
+      if (copyUser) {
+        const m = activeMessages.find((x) => x.id === copyUser.dataset.mid);
+        copyToClipboard(m ? String(m.text || "") : "", copyUser);
+        return;
+      }
+      const attachBtn = e.target.closest(".attach-msg");
+      if (attachBtn) {
+        const m = activeMessages.find((x) => x.id === attachBtn.dataset.mid);
+        const txt = m ? cleanHeartbeatText(m.text).text : "";
+        if (!txt) return;
+        try {
+          await sendReq("ui/update-model-context", {
+            content: [{ type: "text", text: `[Codex (${fmtModelDisplay(selectedModel)})]\n\n${txt}`, _meta: { "com.google.antigravity/ui": { label: "Codex reply", description: txt.slice(0, 120) } } }],
+          });
+          showToast("Attached to chat");
+        } catch (_) { showToast("Not supported in this view"); }
+        return;
+      }
+      const sendMainBtn = e.target.closest(".send-main-msg");
+      if (sendMainBtn) {
+        const m = activeMessages.find((x) => x.id === sendMainBtn.dataset.mid);
+        const txt = m ? cleanHeartbeatText(m.text).text : "";
+        if (!txt) return;
+        try {
+          await sendReq("ui/message", { role: "user", content: [{ type: "text", text: `Here is Codex's reply. Please continue based on it:\n\n${txt}` }] });
+          showToast("Sent to chat");
+        } catch (_) { showToast("Not supported in this view"); }
+      }
+    };
+    dom.msgList.addEventListener("click", handleStreamClick);
+    dom.liveTurnMount.addEventListener("click", handleStreamClick);
+
+    const handleStreamImgError = (e) => {
+      const img = e.target;
+      if (!img || img.tagName !== "IMG" || !img.classList.contains("md-img")) return;
+      img.style.display = "none";
+      const slot = img.closest(".md-img-slot");
+      if (slot && !slot.querySelector(".md-img-err")) {
+        const fb = document.createElement("span");
+        fb.className = "md-img-err";
+        const lbl = document.createElement("span");
+        lbl.textContent = img.alt || "Image unavailable";
+        fb.appendChild(lbl);
+        slot.appendChild(fb);
+      }
+    };
+    dom.msgList.addEventListener("error", handleStreamImgError, true);
+    dom.liveTurnMount.addEventListener("error", handleStreamImgError, true);
+    dom.quotaFeed.addEventListener("click", (e) => {
+      if (e.target.closest("#btnRefreshQuota")) refreshQuota(true);
+    });
+
+    // Lightbox events
+    dom.lightboxOverlay.onclick = (e) => { if (e.target === dom.lightboxOverlay) closeLightbox(); };
+    dom.btnLbClose.onclick = () => closeLightbox();
+    dom.btnLbPrev.onclick = (e) => { e.stopPropagation(); stepLightbox(-1); };
+    dom.btnLbNext.onclick = (e) => { e.stopPropagation(); stepLightbox(1); };
+
+    // Model Stepper <-> Model List morph + Speed starfield + PointerCapture drag
+    dom.btnModelPop.onclick = (e) => { e.stopPropagation(); togglePop("model"); };
+    dom.btnOpenML.onclick = (e) => { e.stopPropagation(); setModelSubView("model-list", true); };
+    dom.btnBackStep.onclick = (e) => { e.stopPropagation(); setModelSubView("stepper", true); };
+
+    dom.btnSpeedToggle.addEventListener("pointerenter", () => showSpeedTip(false));
+    dom.btnSpeedToggle.addEventListener("pointerleave", () => { if (!speedPinTimer) hideSpeedTip(); });
+    dom.btnSpeedToggle.onclick = (e) => {
+      e.stopPropagation();
+      userTouchedTier = true;
+      selectedServiceTier = isSpeedOn() ? "default" : getFastTierId();
+      const onNow = isSpeedOn();
+      dom.modelPillBolt.toggleAttribute("hidden", !onNow);
+      patchStepperControls(onNow);
+      if (speedPinTimer) { clearTimeout(speedPinTimer); speedPinTimer = null; }
+      if (onNow) {
+        showSpeedTip(true);
+        speedPinTimer = setTimeout(() => { speedPinTimer = null; hideSpeedTip(); }, 1800);
+      } else {
+        hideSpeedTip();
+      }
+    };
+
+    dom.btnRModel.onclick = (e) => {
+      e.stopPropagation();
+      userTouchedModel = false;
+      userTouchedEffort = false;
+      userTouchedTier = false;
+      const firstModel = (modelsData && modelsData.models && modelsData.models[0] && modelsData.models[0].id) || selectedModel;
+      selectedModel = defaults.model || firstModel;
+      selectedEffort = defaults.reasoning_effort || "medium";
+      selectedServiceTier = defaults.service_tier || "default";
+      patchComposerControls();
+    };
+
+    dom.modelListItems.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pick-model]");
+      if (!btn) return;
+      e.stopPropagation();
+      userTouchedModel = true;
+      selectedModel = btn.dataset.pickModel;
+      const cur = getCurrentModelObj();
+      if (cur && cur.effective_context_window && activeContextTokens === 0) {
+        activeContextWindow = cur.effective_context_window;
+        patchContextRing();
+      }
+      const effs = getEffortOptions();
+      if (!effs.includes(selectedEffort)) selectedEffort = effs[effs.length - 1] || "high";
+      patchComposerControls();
+      setModelSubView("stepper", true);
+    });
+
+    const commitEffortChange = (nextEffort, continuousRatio = null) => {
+      if (nextEffort && nextEffort !== selectedEffort) {
+        userTouchedEffort = true;
+        selectedEffort = nextEffort;
+        animateTriggerEffortSwap(
+          dom.modelEffortViewport,
+          dom.modelEffortLayers,
+          selectedEffort,
+          fmtEffortLabel(selectedEffort),
+          true
+        );
+      }
+      patchStepperControls(false, continuousRatio, false);
+    };
+
+    dom.sliderTicksLayer.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pick-effort]");
+      if (!btn) return;
+      e.stopPropagation();
+      if (e.detail !== 0) return;
+      commitEffortChange(btn.dataset.pickEffort, null);
+    });
+
+    const calcRatioFromX = (clientX) => {
+      const rect = dom.effortSlider.getBoundingClientRect();
+      return Math.max(0, Math.min(1, (clientX - (rect.left + 13)) / Math.max(1, rect.width - 26)));
+    };
+
+    dom.effortSlider.addEventListener("pointermove", (e) => {
+      if (isDraggingSlider) return;
+      const rect = dom.effortSlider.getBoundingClientRect();
+      const thumbCenterX = rect.left + 13 + Math.max(0, rect.width - 26) * sliderCurrentRatio;
+      dom.effortSlider.dataset.thumbHovered = Math.abs(e.clientX - thumbCenterX) <= 18 ? "true" : "false";
+    });
+    dom.effortSlider.addEventListener("pointerleave", () => {
+      if (!isDraggingSlider) dom.effortSlider.dataset.thumbHovered = "false";
+    });
+
+    dom.effortSlider.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - lastWheelTs > 160) wheelAccum = 0;
+      lastWheelTs = now;
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : -e.deltaY;
+      wheelAccum += delta;
+      if (Math.abs(wheelAccum) < 30) return;
+      const step = wheelAccum > 0 ? 1 : -1;
+      wheelAccum = 0;
+      const efforts = getEffortOptions();
+      const curIdx = Math.max(0, efforts.indexOf(selectedEffort));
+      const nextIdx = Math.max(0, Math.min(efforts.length - 1, curIdx + step));
+      if (nextIdx !== curIdx && efforts[nextIdx]) commitEffortChange(efforts[nextIdx], null);
+    }, { passive: false });
+
+    dom.effortSlider.addEventListener("pointerdown", (e) => {
+      if (e.button != null && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const startX = e.clientX;
+      let movedEnough = false;
+      isDraggingSlider = false;
+      dom.effortSlider.dataset.pointerDown = "true";
+      dom.effortSlider.dataset.dragging = "false";
+      try { dom.effortSlider.setPointerCapture(e.pointerId); } catch (_) {}
+      const efforts = getEffortOptions();
+      const hitTick = e.target && e.target.closest && e.target.closest("[data-pick-effort]");
+      const updateFromClientX = (clientX, isDrag) => {
+        const pct = calcRatioFromX(clientX);
+        const idx = Math.round(pct * (efforts.length - 1));
+        if (efforts[idx] && efforts[idx] !== selectedEffort) {
+          userTouchedEffort = true;
+          selectedEffort = efforts[idx];
+          animateTriggerEffortSwap(
+            dom.modelEffortViewport,
+            dom.modelEffortLayers,
+            selectedEffort,
+            fmtEffortLabel(selectedEffort),
+            true
+          );
+        }
+        patchStepperControls(false, isDrag ? pct : null, false);
+      };
+      if (hitTick && hitTick.dataset.pickEffort) {
+        commitEffortChange(hitTick.dataset.pickEffort, null);
+      } else {
+        updateFromClientX(e.clientX, false);
+      }
+      const onMove = (ev) => {
+        if (!movedEnough && Math.abs(ev.clientX - startX) > 4) {
+          movedEnough = true;
+          isDraggingSlider = true;
+          dom.effortSlider.dataset.dragging = "true";
+        }
+        if (movedEnough) updateFromClientX(ev.clientX, true);
+      };
+      const onUp = (ev) => {
+        isDraggingSlider = false;
+        dom.effortSlider.dataset.pointerDown = "false";
+        dom.effortSlider.dataset.dragging = "false";
+        try { dom.effortSlider.releasePointerCapture(ev.pointerId); } catch (_) {}
+        dom.effortSlider.removeEventListener("pointermove", onMove);
+        dom.effortSlider.removeEventListener("pointerup", onUp);
+        dom.effortSlider.removeEventListener("pointercancel", onUp);
+        patchStepperControls(false, null, false);
+      };
+      dom.effortSlider.addEventListener("pointermove", onMove);
+      dom.effortSlider.addEventListener("pointerup", onUp);
+      dom.effortSlider.addEventListener("pointercancel", onUp);
+    });
+
+    // Context Window Tooltip (150ms hover delay + click pin)
+    dom.ctxWrap.addEventListener("pointerenter", () => showCtxTip(false));
+    dom.ctxWrap.addEventListener("pointerleave", () => hideCtxTip());
+    dom.btnCtxRing.onclick = (e) => {
+      e.stopPropagation();
+      if (openPop) closeAllPops();
+      ctxPinned = !ctxPinned;
+      syncTriggers();
+      if (ctxPinned) showCtxTip(true);
+      else closeEl(dom.ctxTip, 105);
+    };
+
+    // Approval Mode & + Add
+    dom.btnModePop.onclick = (e) => { e.stopPropagation(); togglePop("mode"); };
+    dom.popMode.addEventListener("click", (e) => {
+      const row = e.target.closest("[data-pick-approval]");
+      if (!row) return;
+      e.stopPropagation();
+      const mode = row.dataset.pickApproval;
+      userTouchedSandbox = true;
+      if (mode === "ask") { approvalPreset = "ask"; selectedSandbox = "read-only"; }
+      else if (mode === "auto") { approvalPreset = "auto"; selectedSandbox = "workspace-write"; }
+      else { approvalPreset = "full"; selectedSandbox = "danger-full-access"; }
+      patchComposerControls();
+      patchCwdBar();
+      closeAllPops();
+    });
+
+    dom.btnAddPop.onclick = (e) => { e.stopPropagation(); togglePop("add"); };
+    dom.addFilesCwd.onclick = () => { showCwd = true; patchCwdBar(); closeAllPops(); requestAnimationFrame(() => dom.inpCwd.focus()); };
+    dom.addPlan.onclick = () => {
+      clearGhost({ cancelPending: true, instant: true });
+      draftPrompt = "Please provide a step-by-step plan before making changes:\n" + draftPrompt;
+      dom.chatInput.value = draftPrompt;
+      resizeChatInput(); patchSendButton(); closeAllPops(); dom.chatInput.focus();
+    };
+    dom.addReview.onclick = () => {
+      clearGhost({ cancelPending: true, instant: true });
+      userTouchedSandbox = true;
+      approvalPreset = "ask"; selectedSandbox = "read-only"; showCwd = true;
+      draftPrompt = "Please perform a thorough code review of the uncommitted changes in the current workspace.";
+      dom.chatInput.value = draftPrompt;
+      patchComposerControls(); patchCwdBar(); resizeChatInput(); closeAllPops(); dom.chatInput.focus();
+    };
+    dom.inpCwd.oninput = () => {
+      selectedCwd = dom.inpCwd.value;
+      userSelectedProject = Boolean(selectedCwd.trim());
+      userClearedProject = !selectedCwd.trim();
+      patchNewChatHeroAndRail();
+    };
+
+    // Composer textarea + Ghost-Text Tab/ArrowRight/Esc + IME protection
+    dom.chatInput.addEventListener("focus", () => { if (openPop) closeAllPops(); });
+    dom.chatInput.addEventListener("compositionstart", () => { imeComposing = true; syncGhostUi(true); });
+    dom.chatInput.addEventListener("compositionend", () => {
+      requestAnimationFrame(() => {
+        imeComposing = false;
+        draftPrompt = dom.chatInput.value;
+        if (!draftPrompt) syncGhostUi(false); else syncGhostUi(true);
+      });
+    });
+    dom.chatInput.addEventListener("input", () => {
+      draftPrompt = dom.chatInput.value;
+      if (draftPrompt.length > 0) syncGhostUi(true); else syncGhostUi(false);
+      resizeChatInput();
+      patchSendButton();
+    });
+    dom.chatInput.addEventListener("keydown", (e) => {
+      if (e.keyCode === 229 || e.isComposing) { imeComposing = true; syncGhostUi(true); return; }
+      if (
+        (e.key === "Tab" || e.key === "ArrowRight")
+        && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat
+        && !e.isComposing && !imeComposing
+        && dom.chatInput.value === ""
+        && isGhostVisible()
+      ) {
+        e.preventDefault();
+        acceptGhostSuggestion();
+        return;
+      }
+      if (e.key === "Escape" && !lightboxState && !openPop && !ctxPinned && isGhostVisible()) {
+        e.preventDefault(); e.stopPropagation(); dismissGhostSuggestion(); return;
+      }
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !imeComposing) {
+        e.preventDefault();
+        if (dom.chatInput.value.trim()) sendMsg();
+      }
+    });
+
+    dom.ghostTabBtn.addEventListener("mousedown", (e) => { e.preventDefault(); e.stopPropagation(); });
+    dom.ghostTabBtn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); acceptGhostSuggestion(); });
+
+    dom.btnSendStop.onclick = () => {
+      if (isRunningNow()) {
+        if (activeJob) sendReq("tools/call", { name: "codex_app_chat_cancel", arguments: { job_id: activeJob.job_id } }).catch(() => {});
+      } else {
+        sendMsg();
+      }
+    };
+  }
+
+  /* ==================== Backend RPC Workflows ==================== */
+  function stopPoll() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+
+  function startPoll(jobId) {
+    stopPoll();
+    pollTimer = setInterval(async () => {
+      try {
+        const res = await sendReq("tools/call", { name: "codex_app_chat_poll", arguments: { job_id: jobId } });
+        const sc = res && res.structuredContent;
+        if (!sc) return;
+        const job = sc.job;
+        activeJob = job;
+
+        if (job && job.thread_id && job.thread_id !== activeThreadId) {
+          activeThreadId = job.thread_id;
+          patchThreadsPopover();
+        }
+
+        if (!job || (job.status !== "running" && job.status !== "cancelling")) {
+          stopPoll();
+          const finalStatus = (job && job.status) || "completed";
+          const finalTid = (job && job.thread_id) || activeThreadId;
+          activeJob = null;
+          patchLiveTurn();
+
+          let initSug = "";
+          let loadedHistory = false;
+          if (finalTid) {
+            activeThreadId = finalTid;
+            const resRead = await refreshRemoteThreadSilent(finalTid);
+            initSug = resRead.initSug;
+            loadedHistory = resRead.ok;
+          }
+          if (!loadedHistory && job) {
+            if (job.error) {
+              activeMessages = [...activeMessages, { id: "err_" + job.job_id, role: "assistant", text: "", error: job.error }];
+              patchMessagesFull(true);
+            } else if (job.result && job.result.text) {
+              activeMessages = [...activeMessages, {
+                id: "job_" + job.job_id,
+                role: "assistant",
+                text: job.result.text,
+                duration_ms: job.elapsed_ms,
+                reasoning: job.thinking_text || "",
+                steps: job.steps || [],
+              }];
+              patchMessagesFull(true);
+            }
+          }
+          await loadThreads();
+          refreshQuota(false);
+          if (finalStatus === "completed") requestGhostSuggestion("live", initSug);
+          return;
+        }
+        patchLiveTurn();
+      } catch (_) {}
+    }, 350);
+  }
+
+  async function refreshRemoteThreadSilent(tid) {
+    let initSug = "";
+    let ok = false;
+    try {
+      const res = await sendReq("tools/call", { name: "codex_app_read_thread", arguments: { thread_id: tid, max_turns: 30 } });
+      const sc = res && res.structuredContent;
+      if (sc && !res.isError) {
+        ok = true;
+        if (sc.name) activeTitle = sc.name;
+        if (sc.cwd) selectedCwd = sc.cwd;
+        if (sc.model) selectedModel = sc.model;
+        if (sc.reasoning_effort) selectedEffort = sc.reasoning_effort;
+        if (sc.service_tier) selectedServiceTier = sc.service_tier;
+        activeContextTokens = Number(sc.context_tokens || 0);
+        activeContextWindow = Number(sc.context_window || sc.context_limit || 258400);
+        threadHasMore = Boolean(sc.has_more);
+        threadStartTurnIndex = Number(sc.start_turn_index || 0);
+        activeMessages = sc.messages || [];
+        initSug = sc.initial_suggestion || "";
+        patchHeader();
+        patchCwdBar();
+        patchComposerControls(false);
+        patchContextRing();
+        patchMessagesFull(true);
+      }
+    } catch (_) {}
+    return { ok, initSug };
+  }
+
+  async function openRemoteThread(tid, title, cwd, isScheduledHint = false) {
+    stopPoll();
+    view = "chat";
+    activeThreadId = tid;
+    activeTitle = title || "Codex";
+    if (cwd) selectedCwd = cwd;
+    activeThreadIsScheduled = Boolean(isScheduledHint);
+    loadingThread = true; threadHasMore = false; threadStartTurnIndex = 0; activeJob = null;
+    dismissedGhostTurnKey = "";
+    clearGhost({ cancelPending: true, instant: true });
+    closeAllPops();
+    patchView();
+    patchMessagesFull(false);
+    patchLiveTurn();
+
+    let initSug = "";
+    try {
+      const res = await sendReq("tools/call", { name: "codex_app_read_thread", arguments: { thread_id: tid, max_turns: 30 } });
+      const sc = res && res.structuredContent;
+      if (sc && activeThreadId === tid) {
+        activeTitle = sc.name || title || "Codex";
+        if (sc.cwd) selectedCwd = sc.cwd;
+        if (sc.model) selectedModel = sc.model;
+        if (sc.reasoning_effort) selectedEffort = sc.reasoning_effort;
+        if (sc.service_tier) selectedServiceTier = sc.service_tier;
+        activeContextTokens = Number(sc.context_tokens || 0);
+        activeContextWindow = Number(sc.context_window || sc.context_limit || 258400);
+        threadHasMore = Boolean(sc.has_more);
+        threadStartTurnIndex = Number(sc.start_turn_index || 0);
+        activeMessages = sc.messages || [];
+        initSug = sc.initial_suggestion || "";
+      }
+    } catch (_) {
+      showToast("Could not load thread history");
+    } finally {
+      loadingThread = false;
+      const runningJob = findRunningJobForThread(tid);
+      if (runningJob && activeThreadId === tid) activeJob = runningJob;
+      patchHeader();
+      patchCwdBar();
+      patchComposerControls();
+      patchContextRing();
+      patchMessagesFull(true);
+      patchLiveTurn();
+      if (activeThreadId === tid) {
+        if (activeJob) startPoll(activeJob.job_id);
+        else requestGhostSuggestion("catch_up", initSug);
+      }
+    }
+  }
+
+  async function loadEarlierTurns() {
+    if (!activeThreadId || !threadHasMore || loadingEarlier || threadStartTurnIndex <= 0) return;
+    loadingEarlier = true;
+    const oldH = dom.msgFeed ? dom.msgFeed.scrollHeight : 0;
+    patchLoadMoreControl();
+    try {
+      const res = await sendReq("tools/call", {
+        name: "codex_app_read_thread",
+        arguments: { thread_id: activeThreadId, max_turns: 30, before_turn: threadStartTurnIndex },
+      });
+      const sc = res && res.structuredContent;
+      if (sc && Array.isArray(sc.messages)) {
+        const seen = new Set(activeMessages.map((m) => m.id));
+        activeMessages = [...sc.messages.filter((m) => !seen.has(m.id)), ...activeMessages];
+        threadHasMore = Boolean(sc.has_more);
+        threadStartTurnIndex = Number(sc.start_turn_index || 0);
+      }
+    } catch (_) {
+      showToast("Could not load earlier turns");
+    } finally {
+      loadingEarlier = false;
+      patchMessagesFull(false);
+      if (dom.msgFeed && oldH > 0) dom.msgFeed.scrollTop = Math.max(0, dom.msgFeed.scrollHeight - oldH);
+    }
+  }
+
+  async function sendMsg() {
+    const prompt = draftPrompt.trim();
+    if (!prompt || sending || isRunningNow()) return;
+    const wasNewChat = isNewChatState();
+    sending = true;
+    dismissedGhostTurnKey = "";
+    clearGhost({ cancelPending: true, instant: true });
+    closeAllPops();
+    if (wasNewChat && dom.emptyMsg && !dom.emptyMsg.hidden) {
+      if (heroExitTimer) clearTimeout(heroExitTimer);
+      dom.emptyMsg.classList.add("exiting");
+      heroExitTimer = setTimeout(() => {
+        heroExitTimer = null;
+        if (!isNewChatState()) {
+          dom.emptyMsg.hidden = true;
+          dom.emptyMsg.classList.remove("exiting");
+        }
+      }, 190);
+    }
+    activeMessages = [...activeMessages, { id: "tmp_" + Date.now(), role: "user", text: prompt }];
+    if (!activeThreadId) activeTitle = prompt.split("\n")[0].slice(0, 32);
+    draftPrompt = "";
+    dom.chatInput.value = "";
+    resizeChatInput();
+    patchHeader();
+    patchSendButton();
+    patchMessagesFull(true);
+    try {
+      const args = {
+        prompt,
+        sandbox: selectedSandbox,
+        model: selectedModel || undefined,
+        reasoning_effort: selectedEffort || undefined,
+        service_tier: selectedServiceTier || "default",
+      };
+      if (activeThreadId) args.thread_id = activeThreadId;
+      if (selectedCwd.trim()) args.cwd = selectedCwd.trim();
+      const res = await sendReq("tools/call", { name: "codex_app_chat_send", arguments: args });
+      if (res && res.isError) {
+        showToast((res.content && res.content[0] && res.content[0].text) || "Send failed");
+      } else if (res && res.structuredContent) {
+        const sc = res.structuredContent;
+        const boundTid = sc.thread_id || (sc.job && sc.job.thread_id) || "";
+        if (boundTid) activeThreadId = boundTid;
+        if (sc.cwd && !selectedCwd.trim()) {
+          selectedCwd = sc.cwd;
+          patchCwdBar();
+        }
+        activeJob = sc.job;
+        patchLiveTurn();
+        if (activeJob && activeJob.job_id) startPoll(activeJob.job_id);
+      }
+    } catch (_) {
+      showToast("Send failed");
+    } finally {
+      sending = false;
+      patchSendButton();
+    }
+  }
+
+  async function loadThreads() {
+    try {
+      const t = await sendReq("tools/call", { name: "codex_app_discover_threads", arguments: { limit: 25 } });
+      if (t && t.structuredContent) applyPanelPayload(t.structuredContent);
+    } catch (_) {}
+  }
+
+  async function loadModels() {
+    try {
+      const m = await sendReq("tools/call", { name: "codex_app_models", arguments: {} });
+      if (m && m.structuredContent) {
+        modelsData = m.structuredContent;
+        if (modelsData.defaults) applyDefaults(modelsData.defaults);
+        if (!selectedModel) selectedModel = (modelsData.models && modelsData.models[0] && modelsData.models[0].id) || "";
+        if (!selectedEffort) selectedEffort = "high";
+        const cur = getCurrentModelObj();
+        if (cur && cur.effective_context_window && activeContextTokens === 0) activeContextWindow = cur.effective_context_window;
+        patchComposerControls(false);
+        patchContextRing();
+        if (view === "quota") patchQuotaView();
+      }
+    } catch (_) {}
+  }
+
+  async function refreshQuota(refresh) {
+    try {
+      const qr = await sendReq("tools/call", { name: "codex_app_quota", arguments: { refresh: Boolean(refresh) } });
+      if (qr && qr.structuredContent) {
+        quota = qr.structuredContent;
+        if (view === "quota") patchQuotaView();
       }
     } catch (_) {}
   }
 
   async function init() {
-    render();
+    mountShell();
     try {
       const initRes = await sendReq("ui/initialize", {
         protocolVersion: "2026-01-26",
-        appInfo: { name: "local-codex-sidebar", version: "1.0.0" },
+        appInfo: { name: "local-codex-sidebar", version: "3.0.0" },
         appCapabilities: {},
       });
+      if (initRes && initRes.hostCapabilities) hostCaps = initRes.hostCapabilities;
       if (initRes && initRes.hostContext) applyHostContext(initRes.hostContext);
       postToHost({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} });
-      await poll(true);
-      setInterval(() => poll(false), 2500);
+      await Promise.all([loadModels(), loadThreads(), refreshQuota(false)]);
     } catch (_) {}
   }
   init();

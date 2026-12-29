@@ -1,0 +1,12 @@
+{
+  "name": "codex-bridge",
+  "displayName": "Codex Bridge",
+  "description": "纯本地零反代 OpenAI Codex 桥接插件：在 Antigravity 全页与右侧分屏内置原生线程交互式工作台、5小时/周额度监控与三档沙箱直连派活工具。",
+  "version": "1.2.0",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开 Codex 工作台并查看当前 5 小时和周额度",
+    "把当前工作区改动交给 Codex 做一次独立 Code Review",
+    "让 Codex 在当前项目里排查并修复这个问题"
+  ]
+}

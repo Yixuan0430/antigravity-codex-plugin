@@ -27,13 +27,13 @@ def build_server_entry(
     *,
     python_exe: str | None = None,
     server_script: Path | None = None,
-    log_content: bool = True,
+    auto_release: bool = True,
 ) -> dict[str, Any]:
     return {
         "command": python_exe or sys.executable,
         "args": [str((server_script or SERVER_SCRIPT).resolve())],
         "env": {
-            "CODEX_BRIDGE_LOG_CONTENT": "1" if log_content else "0",
+            "CODEX_BRIDGE_AUTO_RELEASE": "1" if auto_release else "0",
         },
     }
 
@@ -68,7 +68,7 @@ def install_to_config(
     server_name: str = SERVER_NAME_DEFAULT,
     python_exe: str | None = None,
     server_script: Path | None = None,
-    log_content: bool = True,
+    auto_release: bool = True,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     data = load_config(config_path)
@@ -82,7 +82,7 @@ def install_to_config(
     entry = build_server_entry(
         python_exe=python_exe,
         server_script=server_script,
-        log_content=log_content,
+        auto_release=auto_release,
     )
     servers[server_name] = entry
 
@@ -167,9 +167,9 @@ def main(argv: list[str] | None = None) -> int:
         help=f"注册到 mcpServers 的名称（默认：{SERVER_NAME_DEFAULT}）",
     )
     parser.add_argument(
-        "--no-content-log",
+        "--no-auto-release",
         action="store_true",
-        help="设置 CODEX_BRIDGE_LOG_CONTENT=0，禁止本地遥测落盘提示词和回复摘要。",
+        help="设置 CODEX_BRIDGE_AUTO_RELEASE=0，禁用闲置自动释放底层 app-server 子进程。",
     )
     parser.add_argument("--uninstall", action="store_true", help="从 Antigravity 配置中移除本桥接服务。")
     parser.add_argument("--dry-run", action="store_true", help="仅预览将写入的配置，不修改文件。")
@@ -196,7 +196,7 @@ def main(argv: list[str] | None = None) -> int:
         server_name=args.name,
         python_exe=sys.executable,
         server_script=SERVER_SCRIPT,
-        log_content=not args.no_content_log,
+        auto_release=not args.no_auto_release,
         dry_run=args.dry_run,
     )
 

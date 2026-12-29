@@ -1,208 +1,221 @@
 <p align="center">
-  <img src="assets/banner_mascot.jpg" alt="Antigravity Codex Bridge Mascot" width="180" />
+  <img src="assets/logo.svg" alt="Antigravity Codex Plugin Logo" width="88" />
 </p>
 
-<h1 align="center">Local Antigravity ↔ Official Codex MCP Bridge</h1>
+<h1 align="center">Antigravity Codex Plugin</h1>
+
+<p align="center">
+  <strong>Run OpenAI Codex natively inside Google Antigravity — zero reverse proxy, zero Python dependencies, full interactive workbench.</strong>
+</p>
 
 <p align="center">
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
-  <a href="#安全与隐私边界可逐行审计"><img src="https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-2ea44f" alt="Dependencies: Zero" /></a>
-  <a href="#核心亮点"><img src="https://img.shields.io/badge/Transport-Local%20Stdio%20Only-0969da" alt="Transport: Local Stdio" /></a>
-  <a href="#安全与隐私边界可逐行审计"><img src="https://img.shields.io/badge/Reverse%20Proxy-None-2ea44f" alt="Proxy: None" /></a>
+  <a href="#security--privacy-boundaries"><img src="https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-2ea44f" alt="Zero Dependencies" /></a>
+  <a href="#architecture"><img src="https://img.shields.io/badge/Transport-Local%20Stdio%20Only-0969da" alt="Local Stdio Only" /></a>
+  <a href="#security--privacy-boundaries"><img src="https://img.shields.io/badge/Reverse%20Proxy-None-2ea44f" alt="No Reverse Proxy" /></a>
 </p>
 
-一个**纯本地、零第三方依赖、零反代**的 MCP（Model Context Protocol）通信桥，让 **Antigravity（Gemini）** 直接通过本机标准输入输出管道（`stdio`）调度官方 **OpenAI Codex（ChatGPT）**，并内置实时状态侧边栏与全局监控面板。
+<p align="center">
+  <b>English</b> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.ko.md">한국어</a> ·
+  <a href="README.fr.md">Français</a> ·
+  <a href="README.es.md">Español</a>
+</p>
 
 ---
 
-## 为什么需要它？—— 异构多 Agent 协作闭环
+**Antigravity Codex Plugin** is a pure-local, zero-dependency MCP App plugin that embeds your official local **OpenAI Codex** (`codex app-server --stdio`) directly into **Google Antigravity**. Manage Gemini and your ChatGPT Plus / Pro Codex subscription in one foreground app — with a full-page workspace, a side panel, native thread sync, spring-animated controls, and `Tab` ghost-text reply autocomplete.
 
-在日常工程开发中，不同模型往往各有所长：
+> **Upstream Attribution**: Forked from [`Raylauncherr/antigravity-codex-bridge`](https://github.com/Raylauncherr/antigravity-codex-bridge) (MIT License) and heavily evolved into a unified native-thread Antigravity plugin with a full-featured interactive UI, cross-platform launcher, and hardened security boundaries.
 
-- **Antigravity（Gemini）** 擅长自然语言需求理解、方案讨论、上下文拆解与全局验收；
-- **Codex（ChatGPT）** 擅长深度代码实现、复杂定位与长程工程执行。
+---
 
-如果没有本地桥接，开发者只能在两个对话窗口之间反复复制粘贴需求、代码片段与报错日志——人成了两个 AI 之间的“信息搬运工”。
+## Preview
 
-本项目打通了本地双向闭环，形成清晰的 **“规划 → 执行 → 验收 → 迭代”** 协作流：
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/light-new-chat.png" alt="Light Mode New Chat Workspace" />
+      <p align="center"><sub><b>Light Mode — Full-Page Workbench</b> (Antigravity theme sync, project picker, clean New Chat)</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/dark-effort-stepper.png" alt="Dark Mode Effort Stepper and Security Isolation" />
+      <p align="center"><sub><b>Dark Mode — Effort Spring Stepper</b> (GPU counter-translate slider, GFM tables, zero-outbound media)</sub></p>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/sidebar-dark.png" alt="Side Panel with Ghost-Text Tab Autocomplete" width="360" />
+  <br />
+  <sub><b>Side Panel Workbench</b> (compact single-row toolbar, Ghost-Text <code>Tab</code> autocomplete, one-click attach/send to Antigravity)</sub>
+</p>
+
+---
+
+## Why This Plugin?
+
+- **One Foreground App**: Keep Antigravity (Gemini) and Codex (ChatGPT Plus / Pro) side by side without switching windows or managing separate harnesses.
+- **Zero Account Risk**: Connects strictly over local `stdin/stdout` pipes to your official installed `codex` binary (`codex app-server --stdio`). No reverse proxy, no third-party relay, no credential scraping.
+- **Multi-Agent Loop**: Let Antigravity plan, decompose, and review while delegating focused implementation or independent code reviews to Codex — or chat directly with Codex in the built-in global and side panels.
+
+---
+
+## Key Features
+
+- **Full-Page & Side Panel MCP App UI**: Pure vanilla HTML/CSS/JS with a persistent DOM shell (zero flicker on polling, dragging, or popovers) that automatically adapts to Antigravity's Light and Dark themes.
+- **100% Native Codex Thread Sync**: Every conversation maps directly to official Codex `thread_id` sessions (`~/.codex/sessions`), interoperable with Codex CLI and Codex Desktop. Includes one-click thread pinning (`data/pins.json`).
+- **Effort Spring Stepper & Speed Mode**: Interactive reasoning-effort slider with `stiffness: 300 / damping: 27` spring physics, wheel scrolling, GPU counter-translated starfield fill, and Fast / Priority speed toggle.
+- **Ghost-Text `Tab` Autocomplete**: Suggests your likely next reply in muted ghost text (listening to native `thread/prediction/updated` with a zero-pollution ephemeral fallback). Press `Tab` or `→` to accept, `Esc` to dismiss, and stays completely out of the way during CJK IME composition.
+- **Dual-Arc Quota Meter & Context Window Ring**: Live 5-hour and weekly rolling rate-limit popover plus real rollout token counts.
+- **Rich Markdown & Safe Media**: GFM tables, fenced code blocks with in-place `✓` copy morph, local workspace image previews + Lightbox (auto-downscaled to stay under transport limits), scheduled task turn rendering, and strict outbound image blocking.
+- **Ultra-Slim Tool Surface (15 Tools)**: Exposes only **5 model-visible tools** to Antigravity (saving context tokens on every turn) and **10 app-only UI tools** (`visibility: ["app"]`).
+- **Zero Dependencies & Auto-Release**: Runs on Python 3.11+ standard library only (`pip install` not needed) and automatically releases idle `codex app-server` processes (`CODEX_BRIDGE_AUTO_RELEASE=1`).
+
+---
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    U[开发者提出需求] --> AG[Antigravity / Gemini<br/>理解意图 · 拆解指令 · 路由会话]
-    AG -->|MCP stdio 工具调用| BR[Local Codex Bridge<br/>纯本地管道 · 命名会话路由 · Git 变更审计]
-    BR -->|codex app-server --stdio| CX[官方 Codex / ChatGPT<br/>在指定沙箱与工作区执行]
-    CX -->|返回结果 + Token + Git Diff| AG
-    AG -->|代码审查 · 校验需求| CHK{是否达标?}
-    CHK -- 存在遗漏/缺陷 --> AG
-    CHK -- 验收通过 --> DONE[交付给开发者]
+    U[Developer] --> AG[Google Antigravity Host]
+    AG -->|MCP stdio · 5 model tools| SRV[bin/codex-bridge-server<br/>run_server.py · Stdlib Only]
+    AG -->|Isolated WebView iframe<br/>10 app-only tools| UI[ui/dashboard.html & ui/sidebar.html<br/>Zero External Network]
+    UI <-->|Strict postMessage JSON-RPC| AG
+    SRV -->|codex app-server --stdio| CX[Official Local Codex Binary<br/>Your ChatGPT Login & Config]
+    CX -->|Streaming Deltas · Native thread_id| SRV
 ```
 
-这一协作模式的实际工程价值：
-1. **免去人工搬运**：Antigravity 直接将结构化任务派发给 Codex，并自动接收其输出与 Git 改动摘要。
-2. **分工提效与 Token 优化**：由 Antigravity 完成需求收敛与指令拆解，再交给 Codex 聚焦执行具体改动，减少在执行侧反复试错造成的无效上下文消耗。
-3. **交叉复核降低出错率**：Codex 执行完成后，Antigravity 可直接审查 `changed_files` 与 `diff_stat` 甚至运行本地测试；若发现偏差，可立即在原会话中追加修正指令，形成持续完善闭环直到满足要求。
-
 ---
 
-## 核心亮点
+## Quick Start
 
-### 1. 极致轻量与零依赖
-- **全仓库核心代码仅 ~155 KB**（含 3 张可选视觉资源约 500 KB），启动即用。
-- **零第三方 Python 依赖**：后端仅使用 Python 3.11+ 标准库，无需 `pip install` 任何包。
-- **原生前端无构建产物**：内置监控 UI（`ui/dashboard.html`、`ui/sidebar.html`）为纯手写原生 HTML/CSS/JS，无打包混淆代码，便于直接审计。
+### Prerequisites
 
-### 2. 安全与隐私边界（可逐行审计）
-本项目在代码层面内置了可自动化验证的安全边界（见 `tests/test_bridge.py` 中的 `TestSecurityBoundaries`）：
+1. **Python 3.11+** (standard library only; no third-party packages required)
+2. Official **OpenAI Codex** (CLI or Desktop) installed and logged in locally (`codex login`)
+3. **Google Antigravity** (or any MCP-compatible host)
 
-| 安全维度 | 实现机制 | 验证方式 |
-| --- | --- | --- |
-| **零网络外联 / 零反代** | 桥接层不引入 `urllib`、`http`、`socket`、`requests`、`httpx`、`aiohttp` 等任何网络库；前端无 `fetch`、`XMLHttpRequest`、`WebSocket` 或外部 URL | 单元测试通过 Python `ast.parse` 与正则自动扫描拦截 |
-| **纯官方直连** | 仅通过本机 `stdin/stdout` 管道拉起官方 `codex app-server --stdio`，所有模型请求均由官方客户端按官方协议直连 | 可审计 `bridge/client.py` |
-| **零凭证接触** | 默认剥离环境变量中的 `OPENAI_API_KEY` / `CODEX_API_KEY`，强制复用官方 `codex login` 登录态；不读取 `auth.json`、Cookie 或系统凭据库 | 可审计 `bridge/discovery.py` 与 `bridge/client.py` |
-| **本地隔离存储** | 会话映射、调用遥测与额度缓存仅存于本目录 `data/`；支持 `CODEX_BRIDGE_LOG_CONTENT=0` 禁止落盘提示词与回复摘要 | 可审计 `bridge/telemetry.py` |
-| **沙箱与工作区保护** | 执行任务默认启用 `workspace-write` 沙箱且强制 `networkAccess=False`；同一 Git 仓库与同一 Thread 内置互斥锁，防止并发写入冲突 | 可审计 `bridge/client.py` |
+### Option A: Install as an Antigravity Plugin (Recommended — macOS / Linux)
 
-> **严谨说明**：本桥接层本身不联网、不代理、不接触凭据，但实际的代码读写和命令执行由你本机安装的官方 `codex` 在指定 `cwd` 目录内完成（默认 `approvalPolicy="never"` 以实现自动化闭环）。建议仅将 `cwd` 指向受 Git 版本控制的项目目录，以便结合本项目的 Git 变更审计随时追踪和回滚改动。
+Clone directly into your Antigravity plugins directory:
 
-### 3. 实用工程特性
-- **多会话命名路由**：支持将中文或语义化别名（如 `工程推进`、`前端改造`、`排障`）绑定到持久化的 Codex `thread_id`，也支持一键扫描并绑定你本机已有的 Codex CLI / Desktop 历史会话。
-- **同步等待 + 异步长任务无缝切换**：短任务可在 `sync_wait_sec` 内直接返回结果；耗时任务自动 handoff 返回 `job_id`，支持进度推送、轮询等待与随时取消（`codex_cancel_task`）。
-- **自动 Git 变更审计**：每次 `codex_run_task` 执行前后自动快照工作区状态，精准计算本次轮次实际改动的文件列表（`changed_files`）与 `diff_stat`。
-- **空闲自动释放底层进程**：默认启用 `CODEX_BRIDGE_AUTO_RELEASE=1`，任务空闲时自动释放 `codex app-server` 子进程，避免长期占用线程锁导致 Codex Desktop 无法复用同一会话。
-- **内置 Antigravity MCP App 可视化面板**：
-  - **全局控制台（`Codex 控制台`）**：查看官方 5 小时 / 每周滚动额度、命名会话路由表、一键扫描绑定历史会话、近 7 天调用与 Token 统计、模型用量分布与系统健康体检。
-  - **右侧实时状态栏（`Codex 状态`）**：实时展示当前执行步骤、耗时、5h/周额度条及改动文件快捷入口。
-
----
-
-## 内置 MCP 工具一览
-
-| 工具名 | 用途 | 权限特性 |
-| --- | --- | --- |
-| `codex_list_models` | 列出本机官方 Codex 可用模型、推理强度与二进制路径 | 只读 |
-| `codex_discover_threads` | 扫描本机 Codex CLI / Desktop 历史会话，便于绑定复用 | 只读 |
-| `codex_manage_sessions` | 管理命名会话路由表（`list` / `bind` / `unbind`） | 本地状态 |
-| `codex_ask` | 向 Codex 发起只读提问、架构评审或根因分析 | `read-only` |
-| `codex_run_task` | 派发代码开发/修改任务（默认 `workspace-write`，禁联网，带 Git 审计） | 工作区读写 |
-| `codex_start_task` | 后台异步启动长耗时任务，立即返回 `job_id` | 工作区读写 |
-| `codex_task_status` | 查询异步任务进度或阻塞等待完成 | 只读 |
-| `codex_cancel_task` | 中断正在执行的异步 Codex 任务 | 控制操作 |
-| `codex_manage_threads` | 管理当前活跃 thread（`list` / `close` / `reset` 重启底层服务） | 进程管理 |
-| `codex_open_monitor` | 打开全局 `Codex 控制台` MCP App UI | 只读 UI |
-| `codex_open_status` | 打开右侧边栏 `Codex 状态` 实时监控 UI | 只读 UI |
-
----
-
-## 环境要求与快速开始
-
-### 前置条件
-1. **Python 3.11+**（无需安装任何第三方包）
-2. 本机已安装官方 **OpenAI Codex**（CLI 或 Desktop）并完成官方登录（`codex login`）
-3. 支持 MCP 的客户端（如 **Antigravity**；其中 `Codex 控制台` 与 `Codex 状态` 面板基于 Antigravity MCP App UI 扩展，其他标准 MCP 客户端同样可正常调用全部核心工具）
-
-> **平台兼容性**：Windows 支持自动探测 `WindowsApps` 安装路径、PowerShell `Get-AppxPackage`、`~/.codex/config.toml` 与 `PATH`；macOS / Linux 可通过 `PATH` 中的 `codex` 或环境变量 `CODEX_BIN` 自动定位。
-
-### 1. 获取项目
 ```bash
-git clone https://github.com/Raylauncherr/antigravity-codex-bridge.git
-cd antigravity-codex-bridge
+git clone https://github.com/Yixuan0430/antigravity-codex-plugin.git ~/.gemini/config/plugins/codex-bridge
 ```
-> 不会用 Git 的朋友也可以直接点击仓库右上角绿色 **Code → Download ZIP** 解压到任意不含中文空格的稳定目录。
 
-### 2. 一键安装（推荐，30 秒搞定）
-本项目内置零依赖一键安装脚本，会自动识别你的 Python 与项目路径、安全备份原有配置、写入 Antigravity 全局配置 `~/.gemini/config/mcp_config.json`，并自动执行官方 Codex 连通性自检：
+Then open **Plugins Manager** in Antigravity and enable **Codex Bridge**.
 
-- **Windows 用户**：直接双击文件夹里的 **`install.bat`**（或在终端运行 `python install.py`）
-- **macOS / Linux 用户**：在终端运行 `python3 install.py`
+The bundled POSIX launcher (`bin/codex-bridge-server`) automatically discovers Python 3.11+ across `$HOME/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`, and `PATH`, and `bridge/discovery.py` auto-locates your `codex` binary — no hardcoded paths required.
 
-看到自检通过提示后，**退出并重新打开 Antigravity** 即可直接使用！
+> **Windows users**: `bin/codex-bridge-server` is a POSIX shell script. On Windows, use **Option B** below (or Git Bash / WSL).
 
-> **实用可选参数**：
-> - 严格隐私模式（不落盘提示词/回复摘要）：`python install.py --no-content-log`
-> - 预览但不修改文件：`python install.py --dry-run`
-> - 一键卸载配置：`python install.py --uninstall`
+### Option B: Standalone MCP Server Installer (macOS / Linux / Windows)
 
-### 3. 开始使用
-重启 Antigravity 后，你会看到内置的 **`Codex 控制台`** 与右侧 **`Codex 状态`** 面板，直接用自然语言跟 Antigravity 对话即可：
-- 「帮我扫描一下本机 Codex 的历史会话，把主项目那个绑定为 `工程推进`」
-- 「你先拆解一下这个需求，然后交给 Codex 在当前目录里实现并跑完测试，最后你再帮我审查」
+```bash
+git clone https://github.com/Yixuan0430/antigravity-codex-plugin.git
+cd antigravity-codex-plugin
 
-<details>
-<summary>其他 MCP 客户端 / 手动配置方式（点击展开）</summary>
+# macOS / Linux
+python3 install.py
 
-参考 [`mcp_config.example.json`](mcp_config.example.json)，在你的 MCP 配置文件（Antigravity 为 `~/.gemini/config/mcp_config.json`）的 `mcpServers` 中加入：
+# Windows (or double-click install.bat)
+python install.py
+```
+
+Useful installer flags:
+- Preview config without writing: `python3 install.py --dry-run`
+- Uninstall cleanly: `python3 install.py --uninstall`
+
+### Manual MCP Configuration Example
+
+See [`mcp_config.example.json`](mcp_config.example.json) (use `"python"` on Windows if `python3` is not mapped):
 
 ```json
 {
   "mcpServers": {
     "local-codex": {
-      "command": "python",
-      "args": [
-        "/absolute/path/to/antigravity-codex-bridge/run_server.py"
-      ],
+      "command": "python3",
+      "args": ["/absolute/path/to/antigravity-codex-plugin/run_server.py"],
       "env": {
-        "CODEX_BRIDGE_LOG_CONTENT": "1"
+        "CODEX_BRIDGE_AUTO_RELEASE": "1"
       }
     }
   }
 }
 ```
 
-> **Windows 手动配置注意**：JSON 中反斜杠必须双写（例如 `"D:\\antigravity-codex-bridge\\run_server.py"`）。
->
-> 手动自检与单元测试命令：
-> ```bash
-> python run_server.py --doctor
-> python -m unittest discover -s tests -v
-> ```
+Verify your environment at any time:
 
-</details>
-
----
-
-## 环境变量说明
-
-| 环境变量 | 默认值 | 说明 |
-| --- | --- | --- |
-| `CODEX_BIN` | 自动探测 | 手动指定官方 `codex` 可执行文件绝对路径 |
-| `CODEX_BRIDGE_DATA_DIR` | `<repo>/data` | 自定义本地状态与遥测数据目录 |
-| `CODEX_BRIDGE_LOG_CONTENT` | `1` | 设为 `0` 时，本地遥测与 `jobs.json` 均不落盘提示词、回复正文与 Diff 摘要 |
-| `CODEX_BRIDGE_ALLOWED_ROOTS` | 未限制 | 可选工作区白名单根目录（Windows 用 `;`、macOS/Linux 用 `:` 分隔）；设置后所有写任务（`codex_run_task` / `codex_start_task`）的 `cwd` 必须位于白名单目录内 |
-| `CODEX_BRIDGE_TELEMETRY` | `1` | 设为 `0` 时完全关闭本地 JSONL 调用历史记录 |
-| `CODEX_BRIDGE_AUTO_RELEASE` | `1` | 设为 `0` 时禁用空闲自动释放底层 `app-server` 进程 |
-| `CODEX_BRIDGE_SYNC_WAIT_SEC` | `120` | 同步工具默认最大等待秒数（范围 `0`–`150`） |
-| `CODEX_ALLOW_API_KEY` | `0` | 默认剥离 API Key 强制走官方登录态；仅在显式需要 API Key 模式时设为 `1` |
-
----
-
-## 目录结构
-
-```text
-.
-├── install.py               # 零依赖一键安装/卸载脚本（自动写入 Antigravity 配置并自检）
-├── install.bat              # Windows 双击一键安装入口
-├── run_server.py            # 零依赖 stdio MCP 服务端入口与并发调度
-├── bridge/
-│   ├── client.py            # 官方 codex app-server --stdio 通信客户端与任务管理
-│   ├── discovery.py         # 官方 Codex 二进制路径探测与非敏感默认配置读取
-│   ├── git_audit.py         # 只读 Git 工作区变更快照与 Diff 统计
-│   ├── sessions.py          # 本地持久化命名会话路由表
-│   ├── telemetry.py         # 线程安全实时状态追踪与本地 JSONL 遥测
-│   └── __version__.py       # 版本信息
-├── ui/
-│   ├── dashboard.html       # 全局监控面板（原生 HTML/CSS/JS）
-│   └── sidebar.html         # 右侧实时状态栏（原生 HTML/CSS/JS）
-├── assets/                  # 可选状态栏/面板视觉图标（缺失时自动降级）
-├── tests/
-│   └── test_bridge.py       # 单元测试与 AST/正则安全边界测试
-└── mcp_config.example.json  # MCP 客户端配置示例
+```bash
+python3 run_server.py --doctor
+python3 -m unittest discover -s tests -v
 ```
 
 ---
 
-## 隐私与开源声明
+## Configuration & Environment Variables
 
-- 本项目基于 [MIT License](LICENSE) 开源。
-- 本项目为社区独立开发的本地 MCP 桥接工具，与 Google（Antigravity / Gemini）或 OpenAI（Codex / ChatGPT）无官方隶属关系。
-- 运行时产生的所有本地数据均位于 `data/` 目录，已通过 `.gitignore` 默认排除，请勿将 `data/` 提交至公开代码仓库。
+By default, the plugin inherits `model`, `model_reasoning_effort`, `service_tier`, and `sandbox_mode` directly from `~/.codex/config.toml`.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `CODEX_BRIDGE_PYTHON` | Auto-detected | Explicit Python 3.11+ path for `bin/codex-bridge-server` |
+| `CODEX_BIN` | Auto-detected | Explicit path to the official `codex` binary |
+| `CODEX_BRIDGE_DATA_DIR` | `<repo>/data` | Local state directory (`pins.json`, `quota_cache.json`, `workspaces/`) |
+| `CODEX_BRIDGE_DEFAULT_CWD` | `<data_dir>/workspaces/<YYYY-MM-DD>` | Default workspace directory when `cwd` is omitted |
+| `CODEX_BRIDGE_AUTO_RELEASE` | `1` | Set to `0` to keep the underlying `codex app-server` process alive when idle |
+| `CODEX_BRIDGE_SYNC_WAIT_SEC` | `120` | Default sync wait budget before handing off long tasks (`0`–`150` seconds) |
+| `CODEX_BRIDGE_FONT_SCALE` | `1.0` | Optional UI font scale multiplier (`0.75`–`1.5`; e.g., `1.142857` for `16px` base) |
+| `CODEX_ALLOW_API_KEY` | `0` | Strips `OPENAI_API_KEY` / `CODEX_API_KEY` by default to use ChatGPT subscription login |
+
+---
+
+## Security & Privacy Boundaries
+
+All security invariants are automatically enforced by `tests/test_bridge.py`:
+
+| Boundary | Implementation |
+| --- | --- |
+| **Zero Network Imports / Zero Proxy** | Python AST tests verify zero imports of `urllib`, `http`, `socket`, `requests`, `httpx`, `aiohttp`, or `websocket`. All traffic goes strictly through the official local `codex app-server` child process. |
+| **Zero Outbound UI Requests** | UI HTML contains zero `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, or external URL literals. Remote Markdown images render as clickable link cards (`ui/open-link`) instead of issuing silent HTTP requests; `data:image/svg+xml` is blocked. |
+| **Strict `postMessage` Validation** | Both UI frames enforce `ev.source === window.parent` and pin `trustedHostOrigin`. |
+| **Safe Local Image Allowlist** | `codex_app_load_image` resolves symlinks and restricts reads to `cwd`, `~/.codex`, system temp dir, `data_dir`, or `CODEX_BRIDGE_DEFAULT_CWD` — blocking `../../` traversal and symlink escapes. |
+| **Safe Default Sandbox** | Supports `read-only`, `workspace-write`, and `danger-full-access`. Follows `~/.codex/config.toml` if configured, otherwise safely falls back to `workspace-write`. `codex_run_task` declares `destructiveHint: true`. |
+| **Subscription Protection** | Strips `OPENAI_API_KEY` / `CODEX_API_KEY` from the child process environment unless `CODEX_ALLOW_API_KEY=1` is explicitly set. |
+
+---
+
+## MCP Tool Reference (15 Tools)
+
+### Model-Visible Tools (5)
+
+| Tool | Purpose |
+| --- | --- |
+| `codex_ask` | Read-only Q&A, architecture review, or independent code review (supports `thread_id` follow-ups) |
+| `codex_run_task` | Execute development or terminal tasks (`read-only` / `workspace-write` / `danger-full-access`; auto-creates an isolated workspace if `cwd` is omitted) |
+| `codex_task_status` | Manage handed-off long-running jobs (`status`, `wait` for 5–150s, or `cancel`) |
+| `codex_open_monitor` | Open the full-page **Codex** global workbench |
+| `codex_open_status` | Open the **Codex** side panel workbench |
+
+### App-Only Tools (10, `visibility: ["app"]`)
+
+`codex_app_discover_threads`, `codex_app_read_thread`, `codex_app_chat_send`, `codex_app_chat_poll`, `codex_app_chat_cancel`, `codex_app_models`, `codex_app_quota`, `codex_app_pins`, `codex_app_load_image`, `codex_app_suggest_reply`.
+
+---
+
+## Cross-Platform Notes
+
+- **macOS**: Local images over 300 KB are automatically downscaled via built-in `sips`.
+- **Linux / Windows**: Automatically falls back to ImageMagick (`magick` / `convert`) when installed; if unavailable and an image exceeds the 550 KB transport cap, a clear notice is returned instead of failing silently.
+
+---
+
+## License & Disclaimer
+
+- Released under the [MIT License](LICENSE). Forked from [`Raylauncherr/antigravity-codex-bridge`](https://github.com/Raylauncherr/antigravity-codex-bridge) (`Copyright (c) 2026 Raylauncherr`).
+- This is an independent community project and is not affiliated with Google (Antigravity / Gemini) or OpenAI (Codex / ChatGPT).
+- Runtime state lives strictly inside `data/` (excluded via `.gitignore`).

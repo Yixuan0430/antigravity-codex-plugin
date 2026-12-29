@@ -1,12 +1,12 @@
 {
   "mcpServers": {
     "local-codex": {
-      "command": "python",
+      "command": "python3",
       "args": [
-        "/path/to/antigravity-codex-bridge/run_server.py"
+        "/absolute/path/to/antigravity-codex-plugin/run_server.py"
       ],
       "env": {
-        "CODEX_BRIDGE_LOG_CONTENT": "1"
+        "CODEX_BRIDGE_AUTO_RELEASE": "1"
       }
     }
   }
