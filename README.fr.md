@@ -177,6 +177,7 @@ Hérite automatiquement de `model`, `model_reasoning_effort`, `service_tier` et 
 
 - [Glama MCP Directory](https://glama.ai/mcp/servers/Yixuan0430/antigravity-codex-plugin)
 - [TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers)
+- Documentation lisible par machine pour agents IA et robots d'indexation : [`llms.txt`](llms.txt) · [`AGENTS.md`](AGENTS.md)
 
 ---
 

@@ -232,6 +232,30 @@ All security invariants are automatically enforced by `tests/test_bridge.py`:
 
 ---
 
+## FAQ
+
+### How do I run OpenAI Codex inside Google Antigravity?
+
+On macOS or Linux, use **Option A (Native Antigravity Plugin)**: clone the repository with `git clone https://github.com/Yixuan0430/antigravity-codex-plugin.git ~/.gemini/config/plugins/codex-bridge` and enable **Codex Bridge** in **Plugins Manager**. On Windows (or other MCP hosts), use **Option B (Standalone MCP Server)** by cloning the repository and running `python install.py` (or double-clicking `install.bat`).
+
+### Does it require an OpenAI API key or a third-party reverse proxy?
+
+No. The bridge connects strictly over local `stdio` to your official locally installed `codex app-server --stdio` process and reuses your `codex login` ChatGPT Plus / Pro authentication. `OPENAI_API_KEY` and `CODEX_API_KEY` are stripped from the child process environment by default unless `CODEX_ALLOW_API_KEY=1` is explicitly set.
+
+### Are conversations shared with Codex CLI and Codex Desktop?
+
+Yes. Every conversation maps to an official native Codex `thread_id` stored in `~/.codex/sessions`, so you can start a thread in Antigravity and resume it in Codex CLI or Codex Desktop seamlessly (and vice versa).
+
+### Does it work on Windows, macOS, and Linux?
+
+Yes. macOS and Linux support both **Native Antigravity Plugin** mode and **Standalone MCP Server** mode, while Windows uses **Standalone MCP Server** mode via `install.py` / `install.bat` (or Git Bash / WSL). CI tests all three operating systems on Python 3.11 and 3.12.
+
+### Why does it expose only 5 model-visible MCP tools instead of 15?
+
+To prevent host agent context bloat across turns. Only the 5 core tools (`codex_ask`, `codex_run_task`, `codex_task_status`, `codex_open_monitor`, `codex_open_status`) are visible to the model, while the 10 UI interaction tools use `visibility: ["app"]` exclusively for the embedded workbench.
+
+---
+
 ## Indexed In
 
 <p>
@@ -239,6 +263,7 @@ All security invariants are automatically enforced by `tests/test_bridge.py`:
 </p>
 
 - Listed in [Glama MCP Directory](https://glama.ai/mcp/servers/Yixuan0430/antigravity-codex-plugin) and [TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers).
+- Machine-readable docs for AI agents & crawlers: [`llms.txt`](llms.txt) · [`AGENTS.md`](AGENTS.md)
 
 ---
 

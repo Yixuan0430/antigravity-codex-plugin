@@ -1,0 +1,60 @@
+# Antigravity Codex Plugin
+
+> Pure-local, zero-dependency Python 3.11+ MCP App plugin that embeds the official local OpenAI Codex CLI (`codex app-server --stdio`) natively inside Google Antigravity, with full-page and side-panel UI, native thread sync (`~/.codex/sessions`), Effort spring stepper, Ghost-Text `Tab` autocomplete, and no third-party credential relay.
+
+## Core Facts
+
+- **Repository**: https://github.com/Yixuan0430/antigravity-codex-plugin
+- **Version**: `1.2.1`
+- **License**: MIT
+- **Runtime**: Python 3.11+ standard library only (no `pip install`, no third-party packages)
+- **Transport**: Local `stdio` only (bridges Antigravity to local `codex app-server --stdio`)
+- **Auth**: Reuses official local `codex login`; strips `OPENAI_API_KEY` / `CODEX_API_KEY` by default unless `CODEX_ALLOW_API_KEY=1` is explicitly set
+- **Upstream Attribution**: Forked from `Raylauncherr/antigravity-codex-bridge` (MIT)
+
+## Quick Install
+
+- **Option A — Native Antigravity Plugin (macOS / Linux)**:
+  Clone into `~/.gemini/config/plugins/codex-bridge`:
+  `git clone https://github.com/Yixuan0430/antigravity-codex-plugin.git ~/.gemini/config/plugins/codex-bridge`
+  Then enable **Codex Bridge** in Antigravity **Plugins Manager**.
+- **Option B — Standalone MCP Server (Windows / macOS / Linux)**:
+  Clone the repository and run `python install.py` (or `python3 install.py` on macOS/Linux; preview with `--dry-run`, remove with `--uninstall`).
+
+## MCP Tool Surface (15 Total)
+
+### Model-Visible Tools (5)
+
+- `codex_ask`: Read-only Q&A, architecture review, or independent code review with optional `thread_id` follow-ups.
+- `codex_run_task`: Execute development or terminal tasks under `read-only`, `workspace-write`, or `danger-full-access` sandboxes (creates an isolated workspace when `cwd` is omitted).
+- `codex_task_status`: Check status, wait (`5`–`150`s), or cancel handed-off long-running tasks.
+- `codex_open_monitor`: Open the full-page Codex global workbench inside Antigravity.
+- `codex_open_status`: Open the Codex side-panel workbench inside Antigravity.
+
+### App-Only UI Tools (10, `visibility: ["app"]`)
+
+- `codex_app_discover_threads`
+- `codex_app_read_thread`
+- `codex_app_chat_send`
+- `codex_app_chat_poll`
+- `codex_app_chat_cancel`
+- `codex_app_models`
+- `codex_app_quota`
+- `codex_app_pins`
+- `codex_app_load_image`
+- `codex_app_suggest_reply`
+
+## Key Files & Links
+
+- [README.md](https://github.com/Yixuan0430/antigravity-codex-plugin/blob/main/README.md): English overview, architecture, configuration, security boundaries, and tool reference
+- [README.zh-CN.md](https://github.com/Yixuan0430/antigravity-codex-plugin/blob/main/README.zh-CN.md): Simplified Chinese documentation
+- [AGENTS.md](https://github.com/Yixuan0430/antigravity-codex-plugin/blob/main/AGENTS.md): Imperative guide for AI coding agents installing, verifying, troubleshooting, or contributing
+- [plugin.json](https://github.com/Yixuan0430/antigravity-codex-plugin/blob/main/plugin.json): Antigravity plugin manifest (version `1.2.1`, metadata, suggested prompts)
+- [mcp_config.json](https://github.com/Yixuan0430/antigravity-codex-plugin/blob/main/mcp_config.json): Antigravity plugin MCP server definition using `sh` and `${PLUGIN_ROOT}/bin/codex-bridge-server`
+- [mcp_config.example.json](https://github.com/Yixuan0430/antigravity-codex-plugin/blob/main/mcp_config.example.json): Standalone manual MCP configuration template
+- [run_server.py](https://github.com/Yixuan0430/antigravity-codex-plugin/blob/main/run_server.py): Stdlib-only MCP stdio server, tool schemas, and `--doctor` diagnostics
+- [install.py](https://github.com/Yixuan0430/antigravity-codex-plugin/blob/main/install.py): Cross-platform standalone MCP installer (`--dry-run`, `--uninstall`)
+- [Dockerfile](https://github.com/Yixuan0430/antigravity-codex-plugin/blob/main/Dockerfile): Container image definition running `python run_server.py` as non-root `mcp`
+- [glama.json](https://github.com/Yixuan0430/antigravity-codex-plugin/blob/main/glama.json): Glama MCP directory metadata
+- [Glama Directory](https://glama.ai/mcp/servers/Yixuan0430/antigravity-codex-plugin): Indexed server listing on Glama
+- [TensorBlock MCP Index](https://www.tensorblock.co/mcp/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842): Indexed server listing on TensorBlock
