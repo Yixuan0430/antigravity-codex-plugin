@@ -56,6 +56,10 @@ jobs:
               print("OK:", p)
           PY
 
-      - name: ShellCheck POSIX launcher
+      - name: Syntax-check POSIX launcher
         if: runner.os != 'Windows'
+        run: sh -n bin/codex-bridge-server
+
+      - name: ShellCheck POSIX launcher
+        if: runner.os == 'Linux'
         run: shellcheck bin/codex-bridge-server

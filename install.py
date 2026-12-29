@@ -147,48 +147,59 @@ def run_doctor(python_exe: str, server_script: Path) -> tuple[bool, str]:
     return proc.returncode == 0, output
 
 
+def _configure_stdio_utf8() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def main(argv: list[str] | None = None) -> int:
+    _configure_stdio_utf8()
     if sys.version_info < (3, 11):
-        print("[ERROR] 需要 Python 3.11+（当前版本：" + sys.version.split()[0] + "）", file=sys.stderr)
+        print("[ERROR] Python 3.11+ is required (found " + sys.version.split()[0] + ")", file=sys.stderr)
         return 1
 
     parser = argparse.ArgumentParser(
-        description="一键将 Local Antigravity-Codex MCP Bridge 注册到 Antigravity 全局配置。"
+        description="Register Antigravity Codex Plugin MCP server in Antigravity global config."
     )
     parser.add_argument(
         "--config",
         type=Path,
         default=DEFAULT_CONFIG_PATH,
-        help=f"Antigravity mcp_config.json 路径（默认：{DEFAULT_CONFIG_PATH}）",
+        help=f"Path to Antigravity mcp_config.json (default: {DEFAULT_CONFIG_PATH})",
     )
     parser.add_argument(
         "--name",
         default=SERVER_NAME_DEFAULT,
-        help=f"注册到 mcpServers 的名称（默认：{SERVER_NAME_DEFAULT}）",
+        help=f"Entry name under mcpServers (default: {SERVER_NAME_DEFAULT})",
     )
     parser.add_argument(
         "--no-auto-release",
         action="store_true",
-        help="设置 CODEX_BRIDGE_AUTO_RELEASE=0，禁用闲置自动释放底层 app-server 子进程。",
+        help="Set CODEX_BRIDGE_AUTO_RELEASE=0 to keep the underlying app-server warm while idle.",
     )
-    parser.add_argument("--uninstall", action="store_true", help="从 Antigravity 配置中移除本桥接服务。")
-    parser.add_argument("--dry-run", action="store_true", help="仅预览将写入的配置，不修改文件。")
-    parser.add_argument("--skip-doctor", action="store_true", help="跳过安装后的官方 Codex 连通性自检。")
+    parser.add_argument("--uninstall", action="store_true", help="Remove this server entry from Antigravity config.")
+    parser.add_argument("--dry-run", action="store_true", help="Preview the config entry without modifying any files.")
+    parser.add_argument("--skip-doctor", action="store_true", help="Skip the post-install Codex connectivity check.")
     args = parser.parse_args(argv)
 
     if args.uninstall:
         result = uninstall_from_config(args.config, server_name=args.name, dry_run=args.dry_run)
         if result["removed"]:
-            print(f"[OK] 已从 {result['config_path']} 移除 '{args.name}'。")
+            print(f"[OK] Removed '{args.name}' from {result['config_path']}.")
             if result["backup_path"]:
-                print(f"[INFO] 原配置已备份至：{result['backup_path']}")
-            print("请退出并重新打开 Antigravity 使变更生效。")
+                print(f"[INFO] Backup saved to: {result['backup_path']}")
+            print("Restart Antigravity for changes to take effect.")
         else:
-            print(f"[INFO] {result['config_path']} 中未找到 '{args.name}'，无需卸载。")
+            print(f"[INFO] '{args.name}' was not found in {result['config_path']}; nothing to remove.")
         return 0
 
     if not SERVER_SCRIPT.is_file():
-        print(f"[ERROR] 未找到服务端入口文件：{SERVER_SCRIPT}", file=sys.stderr)
+        print(f"[ERROR] Server entrypoint not found: {SERVER_SCRIPT}", file=sys.stderr)
         return 1
 
     result = install_to_config(
@@ -201,32 +212,32 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     if args.dry_run:
-        print("[DRY-RUN] 将写入以下配置（未实际修改文件）：")
+        print("[DRY-RUN] Planned config entry (no files modified):")
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
 
-    print(f"[OK] 已将 '{args.name}' 写入 Antigravity 全局 MCP 配置：")
-    print(f"     配置文件：{result['config_path']}")
-    print(f"     Python  ：{result['entry']['command']}")
-    print(f"     入口脚本：{result['entry']['args'][0]}")
+    print(f"[OK] Registered '{args.name}' in Antigravity global MCP config:")
+    print(f"     Config : {result['config_path']}")
+    print(f"     Python : {result['entry']['command']}")
+    print(f"     Script : {result['entry']['args'][0]}")
     if result["backup_path"]:
-        print(f"     自动备份：{result['backup_path']}")
+        print(f"     Backup : {result['backup_path']}")
 
     if not args.skip_doctor:
-        print("\n[CHECK] 正在检测本机官方 Codex 环境与登录态...")
+        print("\n[CHECK] Running local Codex environment & auth self-check...")
         ok, output = run_doctor(sys.executable, SERVER_SCRIPT)
         if ok:
-            print("[OK] 官方 Codex 自检通过！")
-            print("\n🎉 一键安装全部完成！现在只需【退出并重新打开 Antigravity】即可直接使用。")
+            print("[OK] Codex doctor check passed.")
+            print("\nInstallation complete. Quit and reopen Antigravity to start using Codex.")
             return 0
-        print("[WARN] MCP 配置已成功写入，但官方 Codex 环境自检未通过：")
+        print("[WARN] MCP config was written, but Codex doctor check did not pass:")
         if output:
             print(output)
-        print("\n请先确认本机已安装官方 OpenAI Codex 并完成官方登录（codex login），")
-        print("完成后【退出并重新打开 Antigravity】即可直接使用。")
+        print("\nMake sure the official OpenAI Codex CLI is installed and signed in (`codex login`),")
+        print("then quit and reopen Antigravity.")
         return 0
 
-    print("\n🎉 配置已写入！现在只需【退出并重新打开 Antigravity】即可直接使用。")
+    print("\nConfig written. Quit and reopen Antigravity to start using Codex.")
     return 0
 
 
