@@ -7,6 +7,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import struct
 import sys
 import tempfile
@@ -398,7 +399,9 @@ class TestSandboxesAndDefaults(unittest.TestCase):
             data_dir = base / "data"
             c = CodexBridgeClient(data_dir=data_dir)
             c.ensure_started = lambda: None  # type: ignore[method-assign]
-            c._resolved_exe = "/usr/local/bin/codex"
+            fake_codex = base / "codex"
+            fake_codex.write_text("", encoding="utf-8")
+            c._resolved_exe = str(fake_codex)
             c._request = lambda method, params, timeout_sec=15.0: (  # type: ignore[method-assign]
                 {"data": [{"id": "thr_x", "name": "Demo", "preview": "hi", "cwd": str(base)}]}
                 if method == "thread/list"
@@ -786,9 +789,8 @@ class TestMediaAndThreadReading(unittest.TestCase):
             cn_name = "测试 预览图.png"
             cn_png = base / cn_name
             cn_png.write_bytes(self._make_valid_png(6, 6))
-            encoded_name = "".join(f"%{b:02X}" for b in cn_name.encode("utf-8"))
-            uri_res = c.load_local_image(f"file://{base}/{encoded_name}")
-            self.assertTrue(uri_res["ok"])
+            uri_res = c.load_local_image(cn_png.as_uri())
+            self.assertTrue(uri_res["ok"], uri_res)
             self.assertEqual(uri_res["name"], cn_name)
 
             sub = base / "outputs"
@@ -802,9 +804,18 @@ class TestMediaAndThreadReading(unittest.TestCase):
             large_png.write_bytes(self._make_valid_png(600, 320, random_noise=True))
             self.assertGreater(large_png.stat().st_size, 300 * 1024)
             scaled_res = c.load_local_image(str(large_png), max_edge=800)
-            self.assertTrue(scaled_res["ok"], scaled_res)
-            self.assertTrue(scaled_res["scaled"])
-            self.assertLess(scaled_res["bytes"], scaled_res["original_bytes"])
+            has_host_scaler = (
+                (sys.platform == "darwin" and bool(shutil.which("sips") or os.path.isfile("/usr/bin/sips")))
+                or bool(shutil.which("magick"))
+                or (sys.platform != "win32" and bool(shutil.which("convert")))
+            )
+            if has_host_scaler:
+                self.assertTrue(scaled_res["ok"], scaled_res)
+                self.assertTrue(scaled_res["scaled"])
+                self.assertLess(scaled_res["bytes"], scaled_res["original_bytes"])
+            else:
+                self.assertFalse(scaled_res["ok"], scaled_res)
+                self.assertIn("ImageMagick", scaled_res["error"])
 
             mcp_res = run_server.handle_message(
                 c,
