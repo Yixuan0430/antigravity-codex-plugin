@@ -16,6 +16,7 @@
   <a href="#보안-및-개인정보-경계"><img src="https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-2ea44f" alt="Zero Dependencies" /></a>
   <a href="#아키텍처"><img src="https://img.shields.io/badge/Transport-Local%20Stdio%20Only-0969da" alt="Local Stdio Only" /></a>
   <a href="#보안-및-개인정보-경계"><img src="https://img.shields.io/badge/Reverse%20Proxy-None-2ea44f" alt="No Reverse Proxy" /></a>
+  <a href="https://www.tensorblock.co/mcp/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842"><img src="https://mcp-index.tensorblock.co/v1/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
 </p>
 
 <p align="center">

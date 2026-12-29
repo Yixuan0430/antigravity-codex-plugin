@@ -16,6 +16,7 @@
   <a href="#sécurité-et-confidentialité"><img src="https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-2ea44f" alt="Zéro dépendance" /></a>
   <a href="#architecture"><img src="https://img.shields.io/badge/Transport-Local%20Stdio%20Only-0969da" alt="Stdio local uniquement" /></a>
   <a href="#sécurité-et-confidentialité"><img src="https://img.shields.io/badge/Reverse%20Proxy-None-2ea44f" alt="Sans reverse proxy" /></a>
+  <a href="https://www.tensorblock.co/mcp/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842"><img src="https://mcp-index.tensorblock.co/v1/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
 </p>
 
 <p align="center">
