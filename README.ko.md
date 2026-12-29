@@ -35,6 +35,14 @@
 
 ## 미리보기
 
+<p align="center">
+  <a href="https://github.com/Yixuan0430/antigravity-codex-plugin/releases/download/v1.2.1/demo.mp4">
+    <img src="docs/demo/demo.gif" alt="실기 데모 — Google Antigravity 안에서 Gemini와 Codex 협업" width="100%" />
+  </a>
+  <br />
+  <sub><b>27초 실기 데모</b> — <code>codex_open_status</code> 호출, Effort 스프링 슬라이더, Codex 실시간 수정, 원클릭 <code>Send to chat</code>, Ghost-Text <code>Tab</code> 자동완성, 컨텍스트 링 및 전체 워크벤치 · <a href="https://github.com/Yixuan0430/antigravity-codex-plugin/releases/download/v1.2.1/demo.mp4">1080p HD MP4 보기</a></sub>
+</p>
+
 <table>
   <tr>
     <td width="50%">

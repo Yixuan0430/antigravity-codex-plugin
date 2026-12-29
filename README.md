@@ -35,6 +35,14 @@
 
 ## Preview
 
+<p align="center">
+  <a href="https://github.com/Yixuan0430/antigravity-codex-plugin/releases/download/v1.2.1/demo.mp4">
+    <img src="docs/demo/demo.gif" alt="Live Demo — Gemini &amp; Codex collaborating inside Google Antigravity" width="100%" />
+  </a>
+  <br />
+  <sub><b>27s Real-Machine Demo</b> — Gemini invokes <code>codex_open_status</code>, Effort spring stepper, live Codex fix, one-click <code>Send to chat</code>, Ghost-Text <code>Tab</code> autocomplete, context ring &amp; full workspace · <a href="https://github.com/Yixuan0430/antigravity-codex-plugin/releases/download/v1.2.1/demo.mp4">Watch 1080p HD MP4</a></sub>
+</p>
+
 <table>
   <tr>
     <td width="50%">
