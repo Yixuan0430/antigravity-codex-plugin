@@ -1,0 +1,19 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Antigravity Codex Plugin",
+  "description": "Pure-local, zero-dependency Python 3.11+ MCP App plugin that embeds the official OpenAI Codex CLI (codex app-server --stdio) natively inside Google Antigravity with full-page & side-panel UI, native thread sync, Effort spring stepper, and Ghost-Text Tab autocomplete.",
+  "excludeFolders": [
+    "data",
+    "tests",
+    "__pycache__",
+    ".github"
+  ],
+  "excludeFiles": [
+    "LICENSE"
+  ],
+  "rules": [
+    "Uses Python 3.11+ standard library only with zero third-party dependencies and zero network imports.",
+    "In Antigravity plugin mcp_config.json, always launch the POSIX wrapper with command 'sh' and args ['${PLUGIN_ROOT}/bin/codex-bridge-server'] because Antigravity expands ${PLUGIN_ROOT} in args/env, not in command.",
+    "Strips OPENAI_API_KEY and CODEX_API_KEY by default to reuse official local codex login unless CODEX_ALLOW_API_KEY=1 is set."
+  ]
+}
