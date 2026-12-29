@@ -5,7 +5,7 @@
 <h1 align="center">Antigravity Codex Plugin</h1>
 
 <p align="center">
-  <strong>Google Antigravity 안에서 공식 OpenAI Codex를 네이티브로 실행 — 리버스 프록시 없음, Python 외부 의존성 없음, 완전한 인터랙티브 워크벤치.</strong>
+  <strong>Antigravity를 떠나지 않고 Gemini와 Codex를 함께 사용 — 로컬 stdio 브리지, Python 의존성 제로, 완전한 인터랙티브 워크벤치.</strong>
 </p>
 
 <p align="center">
@@ -14,8 +14,6 @@
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
   <a href="#보안-및-개인정보-경계"><img src="https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-2ea44f" alt="Zero Dependencies" /></a>
-  <a href="#아키텍처"><img src="https://img.shields.io/badge/Transport-Local%20Stdio%20Only-0969da" alt="Local Stdio Only" /></a>
-  <a href="#보안-및-개인정보-경계"><img src="https://img.shields.io/badge/Reverse%20Proxy-None-2ea44f" alt="No Reverse Proxy" /></a>
 </p>
 
 <p align="center">
@@ -92,6 +90,11 @@ flowchart LR
 2. 로컬에 공식 **OpenAI Codex**(CLI 또는 Desktop) 설치 및 로그인(`codex login`)
 3. **Google Antigravity** (또는 MCP 호환 클라이언트)
 
+| 설치 방식 | 지원 OS | 구성 및 권장 대상 |
+| --- | --- | --- |
+| **방법 A — 네이티브 Antigravity 플러그인** | `macOS / Linux` | 전체 플러그인 번들(MCP 서버 + 스킬 + 전체 화면 및 사이드 패널 UI + POSIX 자동 탐색 런처) |
+| **방법 B — 독립 MCP 서버** | `Windows / macOS / Linux` | `install.py` / `install.bat` 기반 표준 MCP 설정(POSIX 셸 불필요; 네이티브 Windows 또는 기타 MCP 호스트에 권장) |
+
 ### 방법 A: Antigravity 플러그인으로 설치 (권장 — macOS / Linux)
 
 ```bash
@@ -118,6 +121,11 @@ python install.py
 - 설정 미리보기: `python3 install.py --dry-run`
 - 깔끔한 제거: `python3 install.py --uninstall`
 - 진단 및 테스트: `python3 run_server.py --doctor && python3 -m unittest discover -s tests -v`
+
+### 업그레이드 및 제거
+
+- **방법 A(네이티브 플러그인)**: `git -C ~/.gemini/config/plugins/codex-bridge pull`을 실행한 뒤 **Plugins Manager**에서 플러그인을 재시작하세요. 제거하려면 플러그인을 비활성화한 후 `~/.gemini/config/plugins/codex-bridge` 디렉터리를 삭제합니다.
+- **방법 B(독립 MCP 서버)**: 저장소에서 `git pull`을 실행하세요(경로가 변경된 경우 설치 스크립트를 다시 실행). 제거하려면 `python3 install.py --uninstall`(Windows에서는 `python install.py --uninstall`)을 실행합니다.
 
 ---
 
@@ -151,6 +159,17 @@ python install.py
 
 - **모델 공개 도구 (5)**: `codex_ask`, `codex_run_task`, `codex_task_status` (`status` / `wait` / `cancel`), `codex_open_monitor`, `codex_open_status`
 - **App-Only 도구 (10)**: `codex_app_discover_threads`, `codex_app_read_thread`, `codex_app_chat_send`, `codex_app_chat_poll`, `codex_app_chat_cancel`, `codex_app_models`, `codex_app_quota`, `codex_app_pins`, `codex_app_load_image`, `codex_app_suggest_reply`
+
+---
+
+## 등재 디렉터리
+
+<p>
+  <a href="https://www.tensorblock.co/mcp/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842"><img src="https://mcp-index.tensorblock.co/v1/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
+</p>
+
+- [Glama MCP Directory](https://glama.ai/mcp/servers/Yixuan0430/antigravity-codex-plugin)
+- [TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers)
 
 ---
 

@@ -5,7 +5,7 @@
 <h1 align="center">Antigravity Codex Plugin</h1>
 
 <p align="center">
-  <strong>在 Google Antigravity 中原生运行 OpenAI Codex —— 零反代、零 Python 第三方依赖、完整交互式工作台。</strong>
+  <strong>无需离开 Antigravity，同时使用 Gemini 与 Codex —— 纯本地 stdio 桥接、零 Python 依赖、完整交互式工作台。</strong>
 </p>
 
 <p align="center">
@@ -14,8 +14,6 @@
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
   <a href="#安全与隐私边界"><img src="https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-2ea44f" alt="零依赖" /></a>
-  <a href="#架构概览"><img src="https://img.shields.io/badge/Transport-Local%20Stdio%20Only-0969da" alt="纯本地 Stdio" /></a>
-  <a href="#安全与隐私边界"><img src="https://img.shields.io/badge/Reverse%20Proxy-None-2ea44f" alt="零反代" /></a>
 </p>
 
 <p align="center">
@@ -61,7 +59,7 @@
 ## 为什么需要它？
 
 - **前台只开一个软件**：将 Antigravity（Gemini）与 Codex（ChatGPT Plus / Pro）融在一个界面内，无需来回切窗或同时维护两套 Harness。
-- **零封号风险**：严格通过本机 `stdin/stdout` 管道直连官方已安装的 `codex` 程序（`codex app-server --stdio`）。无反代、无第三方中转、不触碰 Cookie 或凭据库。
+- **无第三方凭据中转**：严格通过本机 `stdin/stdout` 管道直连官方已安装的 `codex` 程序（`codex app-server --stdio`）。无反代、无第三方中转、不触碰 Cookie 或凭据库。
 - **异构多 Agent 协作闭环**：让 Antigravity 负责需求拆解、方案规划与复核验收，将深度代码实现或独立 Code Review 交给 Codex；也可以直接在侧栏/全页工作台里与 Codex 畅聊。
 
 ---
@@ -100,6 +98,11 @@ flowchart LR
 1. **Python 3.11+**（纯标准库，无需安装任何第三方包）
 2. 本机已安装官方 **OpenAI Codex**（CLI 或 Desktop）并已完成登录（`codex login`）
 3. **Google Antigravity**（或任意支持 MCP 的宿主客户端）
+
+| 安装模式 | 适用平台 | 包含内容 |
+| --- | --- | --- |
+| **方式 A — 原生 Antigravity 插件** | `macOS / Linux` | 完整 Antigravity 插件（MCP Server + 内置 Skill + 全页与右侧分屏原生 UI + POSIX 自动启动器） |
+| **方式 B — 独立 MCP Server** | `Windows / macOS / Linux` | 通过 `install.py` / `install.bat` 写入标准 MCP 配置（无需 POSIX Shell，适合原生 Windows 或任意 MCP 宿主） |
 
 ### 方式 A：作为 Antigravity 插件安装（推荐 — macOS / Linux）
 
@@ -157,6 +160,11 @@ python3 run_server.py --doctor
 python3 -m unittest discover -s tests -v
 ```
 
+### 升级与卸载
+
+- **插件模式（方式 A）**：执行 `git -C ~/.gemini/config/plugins/codex-bridge pull` 更新后，在 **Plugins Manager** 中重启插件；卸载时先在 **Plugins Manager** 中停用 **Codex Bridge**，再删除 `~/.gemini/config/plugins/codex-bridge` 目录。
+- **独立模式（方式 B）**：在克隆目录执行 `git pull` 升级（若路径变更则重新运行 `python3 install.py`）；卸载时执行 `python3 install.py --uninstall`（Windows 下执行 `python install.py --uninstall`）即可干净移除配置。
+
 ---
 
 ## 配置与环境变量
@@ -213,6 +221,16 @@ python3 -m unittest discover -s tests -v
 
 - **macOS**：大于 300 KB 的本地大图通过系统内置 `sips` 自动等比缩放。
 - **Linux / Windows**：本机安装 ImageMagick（`magick` / `convert`）时自动调用缩放；若未安装且单图超过 550 KB 传输上限，会给出清晰提示而非静默失败。
+
+---
+
+## 收录目录
+
+<p>
+  <a href="https://www.tensorblock.co/mcp/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842"><img src="https://mcp-index.tensorblock.co/v1/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
+</p>
+
+- 已收录于 [Glama MCP Directory](https://glama.ai/mcp/servers/Yixuan0430/antigravity-codex-plugin) 与 [TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers)。
 
 ---
 

@@ -5,7 +5,7 @@
 <h1 align="center">Antigravity Codex Plugin</h1>
 
 <p align="center">
-  <strong>Exécutez OpenAI Codex nativement dans Google Antigravity — zéro reverse proxy, zéro dépendance Python, atelier interactif complet.</strong>
+  <strong>Utilisez Gemini et Codex ensemble, sans quitter Antigravity — pont stdio local, zéro dépendance Python, atelier interactif complet.</strong>
 </p>
 
 <p align="center">
@@ -14,8 +14,6 @@
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
   <a href="#sécurité-et-confidentialité"><img src="https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-2ea44f" alt="Zéro dépendance" /></a>
-  <a href="#architecture"><img src="https://img.shields.io/badge/Transport-Local%20Stdio%20Only-0969da" alt="Stdio local uniquement" /></a>
-  <a href="#sécurité-et-confidentialité"><img src="https://img.shields.io/badge/Reverse%20Proxy-None-2ea44f" alt="Sans reverse proxy" /></a>
 </p>
 
 <p align="center">
@@ -92,6 +90,11 @@ flowchart LR
 2. **OpenAI Codex** officiel (CLI ou Desktop) installé et connecté (`codex login`)
 3. **Google Antigravity** (ou tout client MCP compatible)
 
+| Mode d'installation | Plateformes | Ce qui est inclus |
+| --- | --- | --- |
+| **Option A — Plugin Antigravity natif** | `macOS / Linux` | Pack plugin complet (serveur MCP + skill + UI plein écran et panneau latéral + lanceur POSIX auto) |
+| **Option B — Serveur MCP autonome** | `Windows / macOS / Linux` | Configuration MCP standard via `install.py` / `install.bat` (sans shell POSIX ; recommandé pour Windows natif ou d'autres hôtes MCP) |
+
 ### Option A : Installation en tant que plugin Antigravity (recommandé — macOS / Linux)
 
 ```bash
@@ -116,8 +119,12 @@ python install.py
 ```
 
 - Prévisualiser sans écrire : `python3 install.py --dry-run`
-- Désinstaller proprement : `python3 install.py --uninstall`
 - Vérifier et tester : `python3 run_server.py --doctor && python3 -m unittest discover -s tests -v`
+
+### Mise à jour et désinstallation
+
+- **Option A (Plugin)** : mettez à jour avec `git -C ~/.gemini/config/plugins/codex-bridge pull` puis redémarrez le plugin dans **Plugins Manager** ; pour désinstaller, désactivez-le et supprimez `~/.gemini/config/plugins/codex-bridge`.
+- **Option B (MCP autonome)** : mettez à jour avec `git pull` (relancez l'installateur si les chemins ont changé) ; pour désinstaller, exécutez `python3 install.py --uninstall` (`python install.py --uninstall` sous Windows).
 
 ---
 
@@ -151,6 +158,17 @@ Hérite automatiquement de `model`, `model_reasoning_effort`, `service_tier` et 
 
 - **Visibles par le modèle (5)** : `codex_ask`, `codex_run_task`, `codex_task_status` (`status` / `wait` / `cancel`), `codex_open_monitor`, `codex_open_status`
 - **Réservés à l'application UI (10)** : `codex_app_discover_threads`, `codex_app_read_thread`, `codex_app_chat_send`, `codex_app_chat_poll`, `codex_app_chat_cancel`, `codex_app_models`, `codex_app_quota`, `codex_app_pins`, `codex_app_load_image`, `codex_app_suggest_reply`
+
+---
+
+## Référencé dans
+
+<p>
+  <a href="https://www.tensorblock.co/mcp/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842"><img src="https://mcp-index.tensorblock.co/v1/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
+</p>
+
+- [Glama MCP Directory](https://glama.ai/mcp/servers/Yixuan0430/antigravity-codex-plugin)
+- [TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers)
 
 ---
 
