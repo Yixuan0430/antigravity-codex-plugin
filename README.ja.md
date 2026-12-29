@@ -178,6 +178,7 @@ python install.py
 
 - [Glama MCP Directory](https://glama.ai/mcp/servers/Yixuan0430/antigravity-codex-plugin)
 - [TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers)
+- AI エージェント・クローラー向け機械可読ドキュメント: [`llms.txt`](llms.txt) · [`AGENTS.md`](AGENTS.md)
 
 ---
 

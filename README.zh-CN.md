@@ -232,6 +232,30 @@ python3 -m unittest discover -s tests -v
 
 ---
 
+## 常见问题（FAQ）
+
+### 如何在 Google Antigravity 中运行 OpenAI Codex？
+
+在 macOS 或 Linux 上推荐使用**方式 A（原生 Antigravity 插件）**：执行 `git clone https://github.com/Yixuan0430/antigravity-codex-plugin.git ~/.gemini/config/plugins/codex-bridge`，随后在 **Plugins Manager** 中启用 **Codex Bridge**。在 Windows（或其他 MCP 宿主）上请使用**方式 B（独立 MCP Server）**：克隆仓库后运行 `python install.py`（或双击 `install.bat`）。
+
+### 需要 OpenAI API Key 或第三方反代吗？
+
+不需要。插件严格通过本机 `stdio` 管道直连本机官方安装的 `codex app-server --stdio`，直接复用 `codex login` 的 ChatGPT Plus / Pro 订阅登录态。默认会从子进程环境中剥离 `OPENAI_API_KEY` 与 `CODEX_API_KEY`，除非显式设置 `CODEX_ALLOW_API_KEY=1`。
+
+### 对话记录能与 Codex CLI 和 Codex Desktop 互通吗？
+
+可以。每条对话均对应 `~/.codex/sessions` 中的官方原生 Codex `thread_id`，在 Antigravity 中发起的会话可直接无缝切回 Codex CLI 或 Codex Desktop 继续（反之亦然）。
+
+### 支持 Windows、macOS 和 Linux 吗？
+
+支持。macOS 与 Linux 同时支持原生 Antigravity 插件模式与独立 MCP Server 模式；Windows 通过 `install.py` / `install.bat` 使用独立 MCP Server 模式（也可在 Git Bash / WSL 下运行）。CI 在 Windows、macOS、Linux 三平台及 Python 3.11、3.12 上均执行测试。
+
+### 为什么只向模型暴露 5 个 MCP 工具，而不是全部 15 个？
+
+为了防止宿主 Agent 上下文膨胀。仅有 5 个核心工具（`codex_ask`、`codex_run_task`、`codex_task_status`、`codex_open_monitor`、`codex_open_status`）对主模型可见，其余 10 个 UI 交互工具使用 `visibility: ["app"]`，仅供内嵌工作台调用。
+
+---
+
 ## 收录目录
 
 <p>
@@ -239,6 +263,7 @@ python3 -m unittest discover -s tests -v
 </p>
 
 - 已收录于 [Glama MCP Directory](https://glama.ai/mcp/servers/Yixuan0430/antigravity-codex-plugin) 与 [TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers)。
+- 面向 AI Agent 与索引器的机读文档：[`llms.txt`](llms.txt) · [`AGENTS.md`](AGENTS.md)
 
 ---
 
