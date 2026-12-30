@@ -56,5 +56,6 @@
 - [install.py](https://github.com/Yixuan0430/antigravity-codex-plugin/blob/main/install.py): Cross-platform standalone MCP installer (`--dry-run`, `--uninstall`)
 - [Dockerfile](https://github.com/Yixuan0430/antigravity-codex-plugin/blob/main/Dockerfile): Container image definition running `python run_server.py` as non-root `mcp`
 - [glama.json](https://github.com/Yixuan0430/antigravity-codex-plugin/blob/main/glama.json): Glama MCP directory metadata
+- [Awesome Antigravity Plugins](https://github.com/biTQ-m/awesome-antigravity-plugins): Curated Google Antigravity plugin directory listing (🟢 Standard Sandboxed)
 - [Glama Directory](https://glama.ai/mcp/servers/Yixuan0430/antigravity-codex-plugin): Indexed server listing on Glama
 - [TensorBlock MCP Index](https://www.tensorblock.co/mcp/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842): Indexed server listing on TensorBlock

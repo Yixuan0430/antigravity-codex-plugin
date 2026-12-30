@@ -172,9 +172,11 @@ Hérite automatiquement de `model`, `model_reasoning_effort`, `service_tier` et 
 ## Référencé dans
 
 <p>
+  <a href="https://github.com/biTQ-m/awesome-antigravity-plugins"><img src="https://img.shields.io/badge/Awesome-Antigravity%20Plugins-6366f1?logo=google&logoColor=white" alt="Mentioned in Awesome Antigravity Plugins" /></a>
   <a href="https://www.tensorblock.co/mcp/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842"><img src="https://mcp-index.tensorblock.co/v1/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
 </p>
 
+- [Awesome Antigravity Plugins](https://github.com/biTQ-m/awesome-antigravity-plugins)
 - [Glama MCP Directory](https://glama.ai/mcp/servers/Yixuan0430/antigravity-codex-plugin)
 - [TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers)
 - Documentation lisible par machine pour agents IA et robots d'indexation : [`llms.txt`](llms.txt) · [`AGENTS.md`](AGENTS.md)
