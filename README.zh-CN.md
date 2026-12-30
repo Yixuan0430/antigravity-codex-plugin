@@ -259,10 +259,11 @@ python3 -m unittest discover -s tests -v
 ## 收录目录
 
 <p>
+  <a href="https://github.com/biTQ-m/awesome-antigravity-plugins"><img src="https://img.shields.io/badge/Awesome-Antigravity%20Plugins-6366f1?logo=google&logoColor=white" alt="Mentioned in Awesome Antigravity Plugins" /></a>
   <a href="https://www.tensorblock.co/mcp/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842"><img src="https://mcp-index.tensorblock.co/v1/servers/github-yixuan0430-antigravity-codex-plugin-b45ec842/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
 </p>
 
-- 已收录于 [Glama MCP Directory](https://glama.ai/mcp/servers/Yixuan0430/antigravity-codex-plugin) 与 [TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers)。
+- 已收录于 [Awesome Antigravity Plugins](https://github.com/biTQ-m/awesome-antigravity-plugins)、[Glama MCP Directory](https://glama.ai/mcp/servers/Yixuan0430/antigravity-codex-plugin) 与 [TensorBlock awesome-mcp-servers](https://github.com/TensorBlock/awesome-mcp-servers)。
 - 面向 AI Agent 与索引器的机读文档：[`llms.txt`](llms.txt) · [`AGENTS.md`](AGENTS.md)
 
 ---
